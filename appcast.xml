@@ -7,9 +7,9 @@
     <language>en</language>
     <item>
       <title>Version 3.0.0</title>
-      <pubDate>Wed, 09 Dec 2026 09:55:28 GMT</pubDate>
+      <pubDate>Wed, 09 Dec 2026 17:51:45 GMT</pubDate>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <enclosure url="https://github.com/onezion12344/mac-agent-flow-releases/releases/download/v3.0.0-beta/MacAgentFlow-3.0.0.dmg" length="8773904" type="application/octet-stream" sparkle:version="302" sparkle:shortVersionString="3.0.0" sparkle:edSignature="uwuRK25rUce2tkIqq43GNIX9s3aMMK23DbLK7+6i6LQuaGRtFO/wodsV+R1l/ZTbqRUt+Yf+9MlcWb8COoskCQ==" />
+      <enclosure url="https://github.com/onezion12344/mac-agent-flow-landing/releases/download/v3.0.0-beta/MacAgentFlow-3.0.0.dmg" length="19332462" type="application/octet-stream" sparkle:version="302" sparkle:shortVersionString="3.0.0" sparkle:edSignature="a0Rycf8p8posR0kFNAB3DK8sG3/R6hLeA6hrJhqIZbI4CJIdV0NED6chupnvAhDwiJiVC87ZzQMWRJxqElvSAQ==" />
     </item>
   </channel>
 </rss>
