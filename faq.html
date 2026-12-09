@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FAQ — Mac Agent Flow</title>
+<meta name="description" content="Answers about Mac Agent Flow: compatibility, the three-month Pro trial, licences, Eco and Full, freezing apps, privacy, refunds and mainland China downloads.">
+<link rel="canonical" href="https://onezion12344.github.io/mac-agent-flow-landing/faq.html">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="apple-touch-icon" href="assets/app-icon.png">
+<link rel="stylesheet" href="legal.css">
+<script>
+(function () {
+  var saved;
+  try { saved = localStorage.getItem('mca-lang'); } catch (e) {}
+  if (!saved) saved = (navigator.language || 'en').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
+  if (saved === 'zh') document.documentElement.classList.add('lang-zh');
+  document.documentElement.setAttribute('lang', saved === 'zh' ? 'zh-CN' : 'en');
+})();
+</script>
+</head>
+<body>
+
+<nav class="legal-nav">
+  <a class="legal-brand" href="index.html">
+    <img src="assets/app-icon.png" alt="" width="28" height="28">
+    <span>Mac Agent Flow</span>
+  </a>
+  <button class="lang-toggle" id="langToggle" aria-label="Switch language / 切换语言">
+    <span class="active" data-lang="en">EN</span>
+    <span class="sep">/</span>
+    <span data-lang="zh">中文</span>
+  </button>
+  <a class="back" href="index.html"><span class="lang-block" lang="en">← Back to home</span><span class="lang-block" lang="zh">← 返回首页</span></a>
+</nav>
+
+<main class="legal-wrap">
+  <div class="legal-kicker"><span class="lang-block" lang="en">Help</span><span class="lang-block" lang="zh">帮助</span></div>
+  <h1><span class="lang-block" lang="en">Frequently asked questions</span><span class="lang-block" lang="zh">常见问题</span></h1>
+  <div class="legal-meta"><span class="lang-block" lang="en">Mac Agent Flow 3.0.0 · Updated 9 December 2026</span><span class="lang-block" lang="zh">Mac Agent Flow 3.0.0 · 更新于 2026 年 12 月 9 日</span></div>
+
+  <p class="legal-lede">
+    <span class="lang-block" lang="en">Everything below describes what the shipped app actually does. Where macOS sets a limit, the answer says so instead of promising a workaround.</span>
+    <span class="lang-block" lang="zh">下面写的都是这个版本实际会做的事。macOS 本身的限制会直接说明，不编造绕过去的办法。</span>
+  </p>
+
+  <div class="toc">
+    <b><span class="lang-block" lang="en">On this page</span><span class="lang-block" lang="zh">本页内容</span></b>
+    <ol>
+      <li><a href="#basics"><span class="lang-block" lang="en">The basics</span><span class="lang-block" lang="zh">基础</span></a></li>
+      <li><a href="#trial"><span class="lang-block" lang="en">Trial and licence</span><span class="lang-block" lang="zh">试用与许可证</span></a></li>
+      <li><a href="#workload"><span class="lang-block" lang="en">Workload and core control</span><span class="lang-block" lang="zh">负载与核心控制</span></a></li>
+      <li><a href="#privacy"><span class="lang-block" lang="en">Privacy and permissions</span><span class="lang-block" lang="zh">隐私与权限</span></a></li>
+      <li><a href="#downloads"><span class="lang-block" lang="en">Downloads and updates</span><span class="lang-block" lang="zh">下载与更新</span></a></li>
+    </ol>
+  </div>
+
+  <!-- ═══ BASICS ═══ -->
+  <h2 id="basics"><span class="lang-block" lang="en">The basics</span><span class="lang-block" lang="zh">基础</span></h2>
+
+  <div class="faq-list">
+    <details class="faq-item" open>
+      <summary><span class="lang-block" lang="en">What does Mac Agent Flow actually do?</span><span class="lang-block" lang="zh">Mac Agent Flow 到底是做什么的？</span></summary>
+      <div class="answer">
+        <div class="lang-block" lang="en">
+          <p>Two things. First, it keeps the Mac awake with the lid closed, so a build, a download or an agent session is not interrupted when you walk away. Second, it shows and controls what each app is doing: real memory footprint, live CPU, Eco/Full/Auto scheduling rules, and freeze or quit for an app and every helper it spawned.</p>
+          <p>Around that sit Focus Shield (hide, block or vault distracting apps) and an optional experimental Backpack Mode that watches heat while the lid is closed.</p>
+        </div>
+        <div class="lang-block" lang="zh">
+          <p>两件事。第一，合盖后让 Mac 保持唤醒，所以你走开时构建、下载或智能体会话不会被打断。第二，让你看见并控制每个应用在干什么：真实内存占用、实时 CPU、Eco/Full/Auto 调度规则，以及冻结或退出一个应用和它派生的所有 helper。</p>
+          <p>周围还有 Focus Shield（隐藏、拦截或收进保险库）和一个可选的实验性背包模式，在合盖时盯住温度。</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="faq-item">
+      <summary><span class="lang-block" lang="en">Which Macs are supported?</span><span class="lang-block" lang="zh">支持哪些 Mac？</span></summary>
+      <div class="answer">
+        <div class="lang-block" lang="en">
+          <p>macOS 14 Sonoma or later. The prebuilt download is Apple silicon only (arm64). The project builds from source on Intel Macs as well.</p>
+        </div>
+        <div class="lang-block" lang="zh">
+          <p>macOS 14 Sonoma 或更新版本。预编译下载只提供 Apple 芯片版（arm64）。项目源码也可以在 Intel Mac 上自行构建。</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="faq-item">
+      <summary><span class="lang-block" lang="en">Do I need an external display or an HDMI dummy plug?</span><span class="lang-block" lang="zh">需要外接显示器或 HDMI 欺骗器吗？</span></summary>
+      <div class="answer">
+        <div class="lang-block" lang="en">
+          <p>No. The app disables system sleep rather than tricking clamshell mode, so the lid can be shut with nothing attached. The display is allowed to sleep; the Mac keeps working.</p>
+        </div>
+        <div class="lang-block" lang="zh">
+          <p>不需要。它是直接禁用系统睡眠，而不是伪装成合盖模式，所以不接任何东西也能合盖。屏幕可以睡，Mac 继续工作。</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="faq-item">
+      <summary><span class="lang-block" lang="en">Why does it ask for an admin password once?</span><span class="lang-block" lang="zh">为什么安装时要输一次管理员密码？</span></summary>
+      <div class="answer">
+        <div class="lang-block" lang="en">
+          <p>Changing the sleep setting needs root. The app installs a small helper as a user LaunchAgent and writes two narrow <code>sudoers.d</code> rules: one for <code>pmset disablesleep</code>, and one for <code>shutdown</code>, which only the Nuclear option uses. It asks for the password once, then never again.</p>
+        </div>
+        <div class="lang-block" lang="zh">
+          <p>改睡眠设置需要 root。应用会安装一个小 helper（用户级 LaunchAgent），并写入两条范围很窄的 <code>sudoers.d</code> 规则：一条用于 <code>pmset disablesleep</code>，一条用于 <code>shutdown</code>，只有 Nuclear 选项会用到后者。只弹一次密码，之后不再询问。</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="faq-item">
+      <summary><span class="lang-block" lang="en">Will the battery drain faster?</span><span class="lang-block" lang="zh">电池会掉得更快吗？</span></summary>
+      <div class="answer">
+        <div class="lang-block" lang="en">
+          <p>Yes — the Mac is awake and working, so it uses more power than a sleeping Mac. At 2% battery the app restores normal sleep before the battery dies, so shutdown stays clean. You can also choose to force sleep at 2% instead.</p>
+        </div>
+        <div class="lang-block" lang="zh">
+          <p>会。Mac 醒着干活，自然比睡眠时费电。电量到 2% 时应用会先恢复正常睡眠，避免直接断电；你也可以选择在 2% 时立即强制睡眠。</p>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <!-- ═══ TRIAL & LICENCE ═══ -->
+  <h2 id="trial"><span class="lang-block" lang="en">Trial and licence</span><span class="lang-block" lang="zh">试用与许可证</span></h2>
+
+  <div class="faq-list">
+    <details class="faq-item">
+      <summary><span class="lang-block" lang="en">What is included in the three-month trial?</span><span class="lang-block" lang="zh">三个月试用包含什么？</span></summary>
+      <div class="answer">
+        <div class="lang-block" lang="en">
+          <p>Everything in Pro, on this Mac, for three months: unlimited app rules and Auto. It starts automatically on first launch. No card, no account, no licence check.</p>
+        </div>
+        <div class="lang-block" lang="zh">
+          <p>这台 Mac 上三个月的完整 Pro：无限应用规则和 Auto。首次启动自动开始。不用绑卡、不用账号、不联网校验。</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="faq-item">
+      <summary><span class="lang-block" lang="en">What happens when the trial ends?</span><span class="lang-block" lang="zh">试用结束后会怎样？</span></summary>
+      <div class="answer">
+        <div class="lang-block" lang="en">
+          <p>Nothing is charged and nothing is deleted. The app keeps working in Free: keep-awake, Full on any app, and Eco rules for five apps. Pro adds Auto and unlimited Eco rules.</p>
+        </div>
+        <div class="lang-block" lang="zh">
+          <p>不会扣款，也不会删任何东西。应用继续以免费版运行：保持唤醒、任意应用可设 Full、五个应用的 Eco 规则。Pro 增加 Auto 和无限 Eco 规则。</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="faq-item">
+      <summary><span class="lang-block" lang="en">How does a licence work without an account?</span><span class="lang-block" lang="zh">没有账号，许可证怎么工作？</span></summary>
+      <div class="answer">
+        <div class="lang-block" lang="en">
+          <p>You receive a signed activation code and paste it into the app. The signature is verified on your Mac with an embedded public key, so activation works offline and no account is created. The signed code is the source of truth.</p>
+          <p>A Monthly code covers 30 days from its issue date; Lifetime and Updates Pack codes do not expire. Setting the clock backwards is detected and does not reopen an expired monthly window.</p>
+        </div>
+        <div class="lang-block" lang="zh">
+          <p>你会收到一个签名的激活码，粘贴进应用即可。签名用内置公钥在本机校验，所以离线也能激活，也不需要注册账号。签名的激活码就是最终依据。</p>
+          <p>按月代码从签发日起覆盖 30 天；终身版和更新包的代码不过期。把系统时间往回调会被识别，不会让过期的月度代码重新生效。</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="faq-item">
+      <summary><span class="lang-block" lang="en">Does activation need an internet connection?</span><span class="lang-block" lang="zh">激活需要联网吗？</span></summary>
+      <div class="answer">
+        <div class="lang-block" lang="en">
+          <p>Not for the licence itself. Once a licence is activated, each launch makes one optional, best-effort request to refresh the tier and issue date shown in Settings. It times out after five seconds, never blocks activation or launch, and can never turn an invalid code into a valid one.</p>
+        </div>
+        <div class="lang-block" lang="zh">
+          <p>许可证本身不需要。激活之后，每次启动会发一次可选的、尽力而为的请求，用来刷新设置里显示的版本和签发日期。5 秒超时，不阻塞激活或启动，也绝不可能把无效代码变成有效。</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="faq-item">
+      <summary><span class="lang-block" lang="en">Can I get a refund?</span><span class="lang-block" lang="zh">可以退款吗？</span></summary>
+      <div class="answer">
+        <div class="lang-block" lang="en">
+          <p>Yes, within 30 days of purchase, no reason needed. Email <a href="mailto:buyer@email.com">buyer@email.com</a> with your order reference. Payments run through Stripe and refunds return to the original payment method. See the <a href="refund.html">refund policy</a>.</p>
+        </div>
+        <div class="lang-block" lang="zh">
+          <p>可以，购买后 30 天内，不用写理由。带上订单信息发邮件到 <a href="mailto:buyer@email.com">buyer@email.com</a>。付款走 Stripe，退款原路返回。详见<a href="refund.html">退款政策</a>。</p>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <!-- ═══ WORKLOAD ═══ -->
+  <h2 id="workload"><span class="lang-block" lang="en">Workload and core control</span><span class="lang-block" lang="zh">负载与核心控制</span></h2>
+
+  <div class="faq-list">
+    <details class="faq-item">
+      <summary><span class="lang-block" lang="en">Does Eco pin an app to the efficiency cores?</span><span class="lang-block" lang="zh">Eco 会把应用锁到能效核吗？</span></summary>
+      <div class="answer">
+        <div class="lang-block" lang="en">
+          <p>No, and no macOS app can do that. macOS has no cpuset or task affinity API. Eco applies a background scheduling bias (<code>taskpolicy -b</code>) to the app and every helper it spawned, which makes the scheduler prefer efficiency cores. Full restores the OS default.</p>
+          <p>In other words: Eco is a bias, Full means “not demoted”, not “locked to P-cores”. The app says this in its own interface.</p>
+        </div>
+        <div class="lang-block" lang="zh">
+          <p>不会，任何 macOS 应用都做不到。macOS 没有 cpuset，也没有任务亲和性 API。Eco 是给应用和它派生的所有 helper 加后台调度偏好（<code>taskpolicy -b</code>），让调度器更倾向能效核。Full 是恢复系统默认。</p>
+          <p>也就是说：Eco 是偏好，Full 表示“没被降级”，不是“锁在性能核”。应用界面里就是这么写的。</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="faq-item">
+      <summary><span class="lang-block" lang="en">What does Freeze do to memory?</span><span class="lang-block" lang="zh">冻结会释放内存吗？</span></summary>
+      <div class="answer">
+        <div class="lang-block" lang="en">
+          <p>Freeze sends <code>SIGSTOP</code> to the app and its whole process tree, so CPU drops to zero immediately. The memory does not come back at that moment: the pages go cold and macOS compresses or swaps them later. Freezing is a pause, not a memory cleaner.</p>
+        </div>
+        <div class="lang-block" lang="zh">
+          <p>冻结会向应用和整棵进程树发送 <code>SIGSTOP</code>，CPU 立刻归零。内存不会当场释放：页面先变冷，之后由 macOS 压缩或换出。冻结是暂停，不是内存清理。</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="faq-item">
+      <summary><span class="lang-block" lang="en">Can a frozen app lose unsaved work? How do I get it back?</span><span class="lang-block" lang="zh">冻结会丢未保存的工作吗？怎么恢复？</span></summary>
+      <div class="answer">
+        <div class="lang-block" lang="en">
+          <p>Freezing does not discard anything — the process is stopped, not killed, and unsaved work stays in memory. But a frozen app cannot answer its own Dock icon, so recovery lives in Mac Agent Flow: the Workload table, the app's Dock menu and the menu bar popover all list frozen apps with an Unfreeze action. Unfreeze All resumes everything.</p>
+        </div>
+        <div class="lang-block" lang="zh">
+          <p>冻结不会丢东西——进程是被停住，不是被杀掉，未保存的内容还在内存里。但被冻结的应用无法响应自己的 Dock 图标，所以恢复入口在 Mac Agent Flow 里：Workload 表格、应用的 Dock 菜单和菜单栏弹窗都会列出已冻结的应用，并带解冻按钮。Unfreeze All 一次全部恢复。</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="faq-item">
+      <summary><span class="lang-block" lang="en">What is the difference between Freeze and Kill?</span><span class="lang-block" lang="zh">冻结和 Kill 有什么区别？</span></summary>
+      <div class="answer">
+        <div class="lang-block" lang="en">
+          <p>Freeze is reversible: the process tree stops and can be resumed. Kill asks the app to quit with <code>SIGTERM</code>, then force-quits whatever is left after two seconds. Kill can lose unsaved work; Freeze does not. Kill is the only destructive row action.</p>
+        </div>
+        <div class="lang-block" lang="zh">
+          <p>冻结可逆：进程树停下，之后能恢复。Kill 先发 <code>SIGTERM</code> 请应用退出，两秒后对剩下的进程强制结束。Kill 可能丢失未保存的工作，冻结不会。Kill 是表格里唯一具有破坏性的操作。</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="faq-item">
+      <summary><span class="lang-block" lang="en">What does Auto do, and is it part of Pro?</span><span class="lang-block" lang="zh">Auto 是什么？属于 Pro 吗？</span></summary>
+      <div class="answer">
+        <div class="lang-block" lang="en">
+          <p>Auto follows the front app: Full while the app is in front, Eco while it is in the background. It is part of Pro. Manual rules are free: five Eco rules, and Full on any app.</p>
+        </div>
+        <div class="lang-block" lang="zh">
+          <p>Auto 跟随最前面的应用：在前台时 Full，在后台时 Eco。它属于 Pro。手动 Eco / Full 规则免费版可以设五个应用。</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="faq-item">
+      <summary><span class="lang-block" lang="en">What is Backpack Mode?</span><span class="lang-block" lang="zh">背包模式是什么？</span></summary>
+      <div class="answer">
+        <div class="lang-block" lang="en">
+          <p>An experimental, off-by-default mode for closed-lid runs. It watches heat and system load; if the Mac runs hot it freezes the largest background apps — never the listed agents, terminals or editors — and resumes them as things cool down. It reacts to coarse system-wide load rather than blaming one app precisely, and is deliberately conservative: at most a couple of freezes per step, with five degrees of temperature hysteresis.</p>
+        </div>
+        <div class="lang-block" lang="zh">
+          <p>一个默认关闭的实验性模式，专门用于合盖运行。它盯着温度和系统负载；机器过热时冻结最占资源的大应用——绝不会动清单里的智能体、终端或编辑器——温度降下来再恢复。它依据的是系统整体负载，而不是精确归因到某个应用，并且刻意保守：每一步最多冻结一两个，温度迟滞 5 度。</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="faq-item">
+      <summary><span class="lang-block" lang="en">What are agent-declared workload budgets?</span><span class="lang-block" lang="zh">什么是智能体自己声明的负载预算？</span></summary>
+      <div class="answer">
+        <div class="lang-block" lang="en">
+          <p>Through the MCP server, an agent can declare its own budget before it fans out — mode, project, a concurrency hint and a time-to-live. A manual rule always wins, and an expired declaration restores the pids it touched. The concurrency number is advisory: macOS has no per-process CPU quota, so the app shows what the agent promised but never kills a worker over it.</p>
+        </div>
+        <div class="lang-block" lang="zh">
+          <p>智能体可以通过 MCP 服务器在展开任务前声明自己的预算——模式、项目、并发提示和有效期。手动规则永远优先；声明过期后会恢复它动过的 pid。并发数只是建议：macOS 没有按进程的 CPU 配额，所以应用只显示智能体承诺了什么，不会因此杀掉任何 worker。</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="faq-item">
+      <summary><span class="lang-block" lang="en">Does Focus Shield need Accessibility or Screen Recording permission?</span><span class="lang-block" lang="zh">Focus Shield 需要辅助功能或屏幕录制权限吗？</span></summary>
+      <div class="answer">
+        <div class="lang-block" lang="en">
+          <p>No. Blocking, hiding and vaulting use app lifecycle and file operations, and the unlock challenge is drawn by the app itself. Vault moves only the <code>.app</code> bundle and never touches your documents or settings; bundles are never deleted. Only user-installed apps can be vaulted — Apple and system apps are block-only.</p>
+        </div>
+        <div class="lang-block" lang="zh">
+          <p>不需要。拦截、隐藏和收进保险库用的是应用生命周期和文件操作，解锁挑战由应用自己绘制。保险库只移动 <code>.app</code> 包，不碰你的文档或设置，也从不删除应用包。只有用户自己安装的应用能进保险库——Apple 和系统应用只能拦截。</p>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <!-- ═══ PRIVACY ═══ -->
+  <h2 id="privacy"><span class="lang-block" lang="en">Privacy and permissions</span><span class="lang-block" lang="zh">隐私与权限</span></h2>
+
+  <div class="faq-list">
+    <details class="faq-item">
+      <summary><span class="lang-block" lang="en">What data leaves my Mac?</span><span class="lang-block" lang="zh">什么数据会离开我的 Mac？</span></summary>
+      <div class="answer">
+        <div class="lang-block" lang="en">
+          <p>Two things, both triggered by you or by activation: a feedback report when you press Send, and the optional licence metadata refresh described above. There is no analytics, no telemetry, no advertising SDK and no account.</p>
+          <p>A feedback report contains your message, an optional email address for replies, and — only if the diagnostics switch is on — a short coarse list: app version, macOS version, chip, locale, language, licence tier, session, helper health, frozen app count, thermal state, core count and Low Power Mode. No name, file paths, hostname or app names. Bug reports are posted publicly as GitHub issues; ideas and praise stay private.</p>
+        </div>
+        <div class="lang-block" lang="zh">
+          <p>两种，都是你主动触发或激活时发生：按下发送时的反馈，以及上面说的可选许可证信息刷新。没有统计、没有遥测、没有广告 SDK、没有账号。</p>
+          <p>反馈内容包括你的文字、可选的回复邮箱，以及——仅当诊断开关打开时——一份很短的粗粒度清单：应用版本、macOS 版本、芯片、区域、语言、许可证类型、会话、helper 状态、冻结应用数量、温度状态、核心数和低电量模式。不含姓名、文件路径、主机名或应用名。Bug 会以公开 GitHub issue 形式发布；点子和称赞保持私密。</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="faq-item">
+      <summary><span class="lang-block" lang="en">Does it work offline?</span><span class="lang-block" lang="zh">离线能用吗？</span></summary>
+      <div class="answer">
+        <div class="lang-block" lang="en">
+          <p>Yes. Activation is verified locally, keep-awake and workload control are local, and a feedback report that cannot reach the server is saved on the Mac and retried on the next launch.</p>
+        </div>
+        <div class="lang-block" lang="zh">
+          <p>能。激活在本机校验，保持唤醒和负载控制都是本地的；发不出去的反馈会先存在 Mac 上，下次启动再试。</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="faq-item">
+      <summary><span class="lang-block" lang="en">Does it read my screen or my files?</span><span class="lang-block" lang="zh">它会读我的屏幕或文件吗？</span></summary>
+      <div class="answer">
+        <div class="lang-block" lang="en">
+          <p>It reads process metadata (memory, CPU, priority, parent process) to build the Workload table, and app bundles for Focus Shield. It does not capture the screen, keystrokes or window contents, and feedback never includes file paths. The disk cleanup tool only removes rebuildable caches after showing you the list.</p>
+        </div>
+        <div class="lang-block" lang="zh">
+          <p>它读取进程元数据（内存、CPU、优先级、父进程）来生成 Workload 表格，以及 Focus Shield 需要的应用包信息。它不截屏、不记录按键、不读取窗口内容，反馈里也不含文件路径。磁盘清理只在你确认清单之后删除可重建的缓存。</p>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <!-- ═══ DOWNLOADS ═══ -->
+  <h2 id="downloads"><span class="lang-block" lang="en">Downloads and updates</span><span class="lang-block" lang="zh">下载与更新</span></h2>
+
+  <div class="faq-list">
+    <details class="faq-item">
+      <summary><span class="lang-block" lang="en">Where do I download it?</span><span class="lang-block" lang="zh">在哪里下载？</span></summary>
+      <div class="answer">
+        <div class="lang-block" lang="en">
+          <p>The current beta is on <a href="https://github.com/onezion12344/mac-agent-flow-releases/releases/tag/v3.0.0-beta">GitHub Releases</a>. Download the DMG there; the same page has the SHA-256. The file is about 8.4 MB. A mainland-China mirror is planned but is not live yet — the GitHub asset is the only official download for now. The beta is ad-hoc signed, so macOS will show a one-time Gatekeeper warning.</p>
+        </div>
+        <div class="lang-block" lang="zh">
+          <p>当前测试版在 <a href="https://github.com/onezion12344/mac-agent-flow-releases/releases/tag/v3.0.0-beta">GitHub Releases</a>。请在那里下载 DMG，同一页面有 SHA-256。文件约 8.4 MB。中国大陆镜像正在准备，尚未上线——目前 GitHub 上的文件是唯一官方下载。测试版是 ad-hoc 签名，macOS 会弹一次 Gatekeeper 提示。</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="faq-item">
+      <summary><span class="lang-block" lang="en">How do I check the download?</span><span class="lang-block" lang="zh">怎么校验下载的文件？</span></summary>
+      <div class="answer">
+        <div class="lang-block" lang="en">
+          <p>Each release page publishes the SHA-256 of the DMG. Compare it locally:</p>
+          <p><code>shasum -a 256 ~/Downloads/MacAgentFlow-3.0.0.dmg</code></p>
+          <p>If the two strings differ, delete the file and download again from an official link.</p>
+        </div>
+        <div class="lang-block" lang="zh">
+          <p>每个发布页都会给出 DMG 的 SHA-256。在本机对比：</p>
+          <p><code>shasum -a 256 ~/Downloads/MacAgentFlow-3.0.0.dmg</code></p>
+          <p>如果两串字符不一致，删掉文件，从官方链接重新下载。</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="faq-item">
+      <summary><span class="lang-block" lang="en">macOS blocked the first launch. What now?</span><span class="lang-block" lang="zh">macOS 拦住了第一次打开，怎么办？</span></summary>
+      <div class="answer">
+        <div class="lang-block" lang="en">
+          <p>Open System Settings → Privacy &amp; Security, scroll down, and allow the app — or right-click the app in Finder and choose Open. If the file itself was quarantined or removed, re-download from the official link rather than disabling Gatekeeper globally.</p>
+        </div>
+        <div class="lang-block" lang="zh">
+          <p>打开“系统设置 → 隐私与安全性”，往下找到被拦住的提示并允许——或者在 Finder 里右键应用选“打开”。如果是文件本身被隔离或删掉了，从官方链接重新下载，不要全局关掉 Gatekeeper。</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="faq-item">
+      <summary><span class="lang-block" lang="en">Mainland China: can I pay with Alipay or WeChat Pay?</span><span class="lang-block" lang="zh">中国大陆可以用支付宝或微信支付吗？</span></summary>
+      <div class="answer">
+        <div class="lang-block" lang="en">
+          <p>Not yet. CNY payment links are being set up for launch; the buttons on the <a href="index.html#pricing">pricing section</a> currently use Stripe and accept international cards. The download itself is served from GitHub Releases and needs no payment.</p>
+        </div>
+        <div class="lang-block" lang="zh">
+          <p>暂时还不能。人民币支付链接正在为正式发布准备；<a href="index.html#pricing">价格区</a>的按钮目前走 Stripe，支持国际信用卡。下载本身由 GitHub Releases 提供，不需要付款。</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="faq-item">
+      <summary><span class="lang-block" lang="en">How do updates work?</span><span class="lang-block" lang="zh">更新怎么进行？</span></summary>
+      <div class="answer">
+        <div class="lang-block" lang="en">
+          <p>Updates are new builds published on the same download page and on GitHub Releases. Your licence code and settings stay on the Mac. 3.0 uses Sparkle to check for updates about once a day; the request includes the app version and macOS version, and automatic checks can be turned off in the update window.</p>
+        </div>
+        <div class="lang-block" lang="zh">
+          <p>更新就是发布在同一个下载页和 GitHub Releases 上的新构建。许可证和设置都留在 Mac 上。3.0 使用 Sparkle 大约每天检查一次更新；请求会带上 App 版本和 macOS 版本，自动检查可以在更新窗口里关闭。</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="faq-item">
+      <summary><span class="lang-block" lang="en">Is the source available?</span><span class="lang-block" lang="zh">源码公开吗？</span></summary>
+      <div class="answer">
+        <div class="lang-block" lang="en">
+          <p>No. The source is private. The app is licensed under the EULA distributed with the release; the EULA and release assets are public on GitHub. Buying the app does not grant any rights to the source.</p>
+        </div>
+        <div class="lang-block" lang="zh">
+          <p>不公开，源码是私有的。App 按随发布附带的 EULA 授权；EULA 和发布文件在 GitHub 上公开。购买 App 不授予源码权利。</p>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <p style="margin-top:30px">
+    <span class="lang-block" lang="en">Still stuck? <a href="mailto:buyer@email.com">Email the developer</a> or open an issue in the <a href="https://github.com/onezion12344/mac-agent-flow-feedback/issues">feedback repository</a>.</span>
+    <span class="lang-block" lang="zh">还是没解决？<a href="mailto:buyer@email.com">给开发者发邮件</a>，或在<a href="https://github.com/onezion12344/mac-agent-flow-feedback/issues">反馈仓库</a>开一个 issue。</span>
+  </p>
+
+  <div class="legal-foot">
+    <span>© 2026 OneZion</span>
+    <span class="spacer"></span>
+    <a href="index.html"><span class="lang-block" lang="en">Home</span><span class="lang-block" lang="zh">首页</span></a>
+    <a href="terms.html"><span class="lang-block" lang="en">Terms</span><span class="lang-block" lang="zh">条款</span></a>
+    <a href="privacy.html"><span class="lang-block" lang="en">Privacy</span><span class="lang-block" lang="zh">隐私</span></a>
+    <a href="refund.html"><span class="lang-block" lang="en">Refunds</span><span class="lang-block" lang="zh">退款</span></a>
+    <a href="tip.html"><span class="lang-block" lang="en">Tip</span><span class="lang-block" lang="zh">打赏</span></a>
+  </div>
+</main>
+
+<script>
+(function () {
+  var toggle = document.getElementById('langToggle');
+  function setLang(lang) {
+    var zh = lang === 'zh';
+    document.documentElement.classList.toggle('lang-zh', zh);
+    document.documentElement.setAttribute('lang', zh ? 'zh-CN' : 'en');
+    document.title = zh ? '常见问题 — Mac Agent Flow' : 'FAQ — Mac Agent Flow';
+    toggle.querySelectorAll('span[data-lang]').forEach(function (s) {
+      s.classList.toggle('active', s.getAttribute('data-lang') === lang);
+    });
+    try { localStorage.setItem('mca-lang', lang); } catch (e) {}
+  }
+  var saved;
+  try { saved = localStorage.getItem('mca-lang'); } catch (e) {}
+  if (!saved) saved = (navigator.language || 'en').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
+  setLang(saved);
+  toggle.addEventListener('click', function (e) {
+    var span = e.target.closest('span[data-lang]');
+    if (!span) return;
+    var lang = span.getAttribute('data-lang');
+    if (lang === saved) return;
+    saved = lang;
+    setLang(lang);
+  });
+})();
+</script>
+</body>
+</html>

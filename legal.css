@@ -1,0 +1,346 @@
+/* Shared styles for the Mac Agent Flow information pages
+   (FAQ, Terms, Privacy, Refunds, Tip). Same palette as the landing page,
+   same rule: system fonts only, no external requests. */
+
+:root {
+  --bg: #0d1b2a;
+  --bg-deep: #091422;
+  --surface: #13233a;
+  --card: #162236;
+  --border: #1e3050;
+  --border-glow: #2a4060;
+  --cream: #f5eeda;
+  --cream-dim: #c8c0ad;
+  --orange: #e8935a;
+  --gold: #f0c04a;
+  --teal: #3a8a8a;
+  --teal-bright: #4aadad;
+  --muted: #8a9ab0;
+  --muted-dim: #5a6a80;
+  --gradient-warm: linear-gradient(135deg, #f0c04a, #e8935a);
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --font-zh: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(700px 420px at 12% -6%, rgba(240,192,74,0.10), transparent 65%),
+    radial-gradient(700px 420px at 96% 102%, rgba(58,138,138,0.10), transparent 65%),
+    var(--bg);
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-size: 16px;
+  line-height: 1.72;
+  -webkit-font-smoothing: antialiased;
+}
+
+html.lang-zh body, html.lang-zh h1, html.lang-zh h2, html.lang-zh h3 {
+  font-family: var(--font-zh), var(--font-display);
+}
+
+a { color: var(--gold); text-decoration: none; border-bottom: 1px solid rgba(240,192,74,0.3); }
+a:hover { border-bottom-color: var(--gold); }
+
+/* ── Nav ── */
+.legal-nav {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; gap: 14px;
+  padding: 12px 24px;
+  background: rgba(13,27,42,0.86);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border-bottom: 1px solid rgba(30,48,80,0.6);
+}
+.legal-brand {
+  display: flex; align-items: center; gap: 10px;
+  color: var(--cream); border-bottom: none;
+  font-weight: 700; font-size: 15px;
+  letter-spacing: -0.2px;
+  flex: none;
+}
+.legal-brand:hover { border-bottom: none; }
+.legal-brand img { width: 28px; height: 28px; border-radius: 7px; }
+.legal-nav .back {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10px; letter-spacing: 1.4px; text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: none;
+  white-space: nowrap;
+}
+.legal-nav .back:hover { color: var(--gold); border-bottom: none; }
+
+.lang-toggle {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-family: var(--font-mono);
+  font-size: 11px; font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  flex: none;
+}
+.lang-toggle:hover { border-color: var(--gold); color: var(--cream); }
+.lang-toggle span { opacity: 0.45; transition: opacity 0.2s, color 0.2s; }
+.lang-toggle span.active { color: var(--gold); opacity: 1; }
+.lang-toggle .sep { opacity: 0.3; }
+
+/* ── Page shell ── */
+.legal-wrap {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 52px 24px 72px;
+}
+
+.legal-kicker {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 2.6px; text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 14px;
+}
+.legal-kicker::before {
+  content: ''; width: 20px; height: 1.5px; background: var(--gold);
+}
+
+h1 {
+  font-size: clamp(32px, 5vw, 44px);
+  line-height: 1.1;
+  letter-spacing: -1.6px;
+  font-weight: 700;
+  margin: 0 0 14px;
+}
+
+.legal-meta {
+  font-family: var(--font-mono);
+  font-size: 10px; letter-spacing: 1px;
+  color: var(--muted-dim);
+  text-transform: uppercase;
+  margin-bottom: 34px;
+}
+
+.legal-lede {
+  font-size: 17px;
+  color: var(--cream-dim);
+  line-height: 1.7;
+  margin: 0 0 30px;
+  padding-bottom: 26px;
+  border-bottom: 1px solid var(--border);
+}
+
+h2 {
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.4px;
+  margin: 42px 0 12px;
+  line-height: 1.35;
+}
+h2:first-of-type { margin-top: 0; }
+
+h3 {
+  font-size: 15.5px;
+  font-weight: 650;
+  margin: 24px 0 6px;
+}
+
+p { margin: 0 0 14px; color: var(--cream-dim); }
+li { color: var(--cream-dim); margin-bottom: 8px; }
+ul, ol { margin: 0 0 16px; padding-left: 22px; }
+li::marker { color: var(--gold-dim, #c89e3a); }
+
+strong { color: var(--cream); font-weight: 650; }
+code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: rgba(30,48,80,0.6);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 1px 5px;
+  color: var(--cream);
+}
+
+/* ── Boxes ── */
+.legal-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 22px 24px;
+  margin: 22px 0;
+}
+.legal-card > :last-child { margin-bottom: 0; }
+
+.zh-summary {
+  background: rgba(58,138,138,0.08);
+  border: 1px solid rgba(74,173,173,0.28);
+  border-left: 3px solid var(--teal-bright);
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin: 0 0 34px;
+  font-family: var(--font-zh), var(--font-display);
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--cream-dim);
+}
+.zh-summary strong { color: var(--teal-bright); }
+.zh-summary p { color: var(--cream-dim); }
+.zh-summary > :last-child { margin-bottom: 0; }
+
+.callout {
+  border-left: 3px solid var(--orange);
+  background: rgba(232,147,90,0.07);
+  border-radius: 0 10px 10px 0;
+  padding: 14px 18px;
+  margin: 18px 0;
+  font-size: 14px;
+  color: var(--cream-dim);
+}
+.callout > :last-child { margin-bottom: 0; }
+
+.toc {
+  background: rgba(19,35,58,0.55);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 22px;
+  margin: 0 0 34px;
+}
+.toc b {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 9.5px; font-weight: 700;
+  letter-spacing: 1.8px; text-transform: uppercase;
+  color: var(--muted-dim);
+  margin-bottom: 8px;
+}
+.toc ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 28px; }
+.toc li { font-size: 13.5px; margin-bottom: 5px; }
+.toc a { border-bottom: none; color: var(--muted); }
+.toc a:hover { color: var(--gold); }
+
+/* ── FAQ ── */
+.faq-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 26px; }
+.faq-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 22px;
+}
+.faq-item summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 14px;
+  font-size: 15.5px; font-weight: 600;
+  color: var(--cream);
+  line-height: 1.45;
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after {
+  content: '+';
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 17px;
+  line-height: 1.15;
+  color: var(--gold);
+}
+.faq-item[open] summary::after { content: '−'; }
+.faq-item .answer { padding-top: 12px; }
+.faq-item .answer > :last-child { margin-bottom: 0; }
+
+/* ── Tip page ── */
+.tip-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin: 28px 0 18px;
+}
+.tip-card {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 2px;
+  padding: 24px 14px 20px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+  transition: transform 0.2s, border-color 0.2s;
+}
+.tip-card:hover { transform: translateY(-3px); border-color: var(--gold); }
+.tip-card .amount {
+  font-size: 32px; font-weight: 700;
+  letter-spacing: -1.4px;
+  color: var(--gold);
+}
+.tip-card .equiv {
+  font-family: var(--font-mono);
+  font-size: 10px; letter-spacing: 1px;
+  color: var(--muted-dim);
+}
+.tip-card .label {
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: 9px; font-weight: 700;
+  letter-spacing: 1.6px; text-transform: uppercase;
+  color: var(--muted);
+}
+.tip-note {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.7;
+  color: var(--muted-dim);
+  margin-top: 18px;
+}
+.tip-checkout {
+  display: inline-flex; align-items: center; justify-content: center;
+  margin-top: 12px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--gradient-warm);
+  color: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 1px; text-transform: uppercase;
+  border-bottom: none;
+}
+.tip-checkout:hover { border-bottom: none; filter: brightness(1.06); }
+
+/* ── Language blocks (used on FAQ / tip / refund) ──
+   Only ever hide the inactive language; never force a display value on the
+   active one, so a span stays inline and a div stays block. */
+html:not(.lang-zh) .lang-block[lang="zh"] { display: none; }
+html.lang-zh .lang-block[lang="en"] { display: none; }
+
+/* ── Footer ── */
+.legal-foot {
+  margin-top: 54px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  display: flex; flex-wrap: wrap; gap: 8px 18px;
+  font-family: var(--font-mono);
+  font-size: 9.5px; letter-spacing: 0.8px;
+  color: var(--muted-dim);
+}
+.legal-foot a { color: var(--muted-dim); border-bottom: none; }
+.legal-foot a:hover { color: var(--gold); }
+.legal-foot .spacer { flex: 1 1 auto; }
+
+@media (max-width: 620px) {
+  .legal-wrap { padding: 36px 18px 56px; }
+  .toc ol { columns: 1; }
+  .tip-grid { grid-template-columns: 1fr; }
+  .legal-nav { padding: 10px 16px; }
+  .legal-brand span { display: none; }
+  body { font-size: 15px; }
+  .legal-lede { font-size: 15.5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition-duration: 0.01ms !important; }
+}

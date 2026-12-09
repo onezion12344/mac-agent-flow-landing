@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Privacy — Mac Agent Flow</title>
+<meta name="description" content="What Mac Agent Flow sends, what stays on your Mac, and what it never collects. No analytics, no telemetry, no account.">
+<link rel="canonical" href="https://onezion12344.github.io/mac-agent-flow-landing/privacy.html">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="apple-touch-icon" href="assets/app-icon.png">
+<link rel="stylesheet" href="legal.css">
+</head>
+<body>
+
+<nav class="legal-nav">
+  <a class="legal-brand" href="index.html">
+    <img src="assets/app-icon.png" alt="" width="28" height="28">
+    <span>Mac Agent Flow</span>
+  </a>
+  <a class="back" href="index.html">← Back to home</a>
+</nav>
+
+<main class="legal-wrap">
+  <div class="legal-kicker">Legal</div>
+  <h1>Privacy</h1>
+  <div class="legal-meta">Mac Agent Flow 3.0.0 · Updated 9 December 2026</div>
+
+  <div class="zh-summary">
+    <p><strong>中文摘要</strong></p>
+    <ul>
+      <li>没有账号、没有统计、没有遥测、没有广告 SDK。应用不会在后台偷偷联网。</li>
+      <li>只有两种情况会发出数据：<strong>你按下“发送反馈”</strong>，以及持证时<strong>每次启动一次可选的许可证信息刷新</strong>（没发出去的反馈会在下次启动时重试）。</li>
+      <li>反馈包含你的文字和可选邮箱；诊断信息默认关闭，只有你打开才会附带，内容是版本、系统、芯片、语言、许可证类型等粗粒度信息，不含姓名、文件路径或应用名。</li>
+      <li>Bug 反馈会以<strong>公开 GitHub issue</strong> 的形式发布；点子与称赞只发给开发者本人。反馈里的邮箱不会公开，正文中出现的邮箱会被抹掉。</li>
+      <li>激活码本身包含签发时使用的邮箱。许可证刷新会把激活码（因此也包含该邮箱）发给许可证服务，只用于返回类型和签发日期。</li>
+      <li>付款由 Stripe 处理，我们不接触也不保存你的卡号。</li>
+      <li>想查询或删除你的数据，发邮件到 <a href="mailto:buyer@email.com">buyer@email.com</a>。</li>
+    </ul>
+  </div>
+
+  <p class="legal-lede">
+    Mac Agent Flow is a local Mac utility. It has no account system, no
+    analytics and no telemetry. This page lists every case in which data leaves
+    your Mac, so you can decide whether to use those features.
+  </p>
+
+  <h2>1. Data the app sends</h2>
+
+  <h3>a. Feedback — only when you press Send</h3>
+  <p>
+    The feedback form is the main way data leaves the app. It is sent to
+    <code>mca-license.onezion12344.workers.dev/feedback</code> and contains:
+  </p>
+  <ul>
+    <li>your message (up to 2000 characters);</li>
+    <li>the category you picked: bug, idea or praise;</li>
+    <li>an email address, only if you fill it in — used to reply to you;</li>
+    <li>diagnostics, <strong>only if the “Include diagnostics” switch is on</strong>.</li>
+  </ul>
+  <p>
+    Diagnostics are exactly this list, as the app describes it: app version,
+    macOS version, chip, locale, language, licence tier, session kind, helper
+    health, frozen app count, thermal state, core count and Low Power Mode.
+    There is no name, no file path, no hostname, no app name and no message
+    content beyond what you typed.
+  </p>
+  <div class="callout">
+    <p>
+      <strong>Bug reports are public.</strong> A bug report is posted as a public
+      GitHub issue so it can be tracked — diagnostics included. Ideas and praise
+      are sent privately to the developer by email. Your email address is never
+      published, and an email address typed into the message text is redacted
+      before publishing. Do not put anything private in the message of a bug
+      report.
+    </p>
+  </div>
+  <p>
+    If a report cannot be sent, it is stored on your Mac and retried on the next
+    launch. You can discard it by not sending it again; deleting the app removes
+    the queue.
+  </p>
+
+  <h3>b. Licence metadata refresh — optional, after activation</h3>
+  <p>
+    The signed activation code is verified on your Mac; activation itself is
+    offline. Once a licence is activated, each launch of the app makes one
+    optional, best-effort request to
+    <code>mca-license.onezion12344.workers.dev/verify-license</code>, with the
+    activation code as the <code>key</code> query parameter, to refresh the tier
+    and issue date shown in Settings. It also runs once right after you paste a
+    code. Without a code, no request is made.
+  </p>
+  <p>
+    <strong>The activation code contains the email address it was issued to.</strong>
+    So this request carries that email to the licence service. The endpoint
+    parses the signed code and returns its tier and issue date; the app reads
+    only those two fields. The request times out after five seconds, never blocks
+    activation, and can never turn an invalid code into a valid one.
+  </p>
+
+  <h3>c. Payment</h3>
+  <p>
+    Purchases are completed on Stripe’s checkout pages. Stripe processes your
+    payment details and handles them under
+    <a href="https://stripe.com/privacy">Stripe’s privacy policy</a>; we receive
+    the order and the email needed to deliver the code, not your card number.
+    Clicking a buy button takes you off this site.
+  </p>
+
+  <h3>d. Update checks — automatic, can be turned off</h3>
+  <p>
+    The app uses Sparkle to check for updates about once a day. A check requests
+    the signed appcast feed and sends the app version, the macOS version and the
+    usual network information (such as your IP address). It does not send the
+    activation code, a device identifier or usage data. Automatic checks can be
+    turned off in the update window; if the feed is unreachable, the app keeps
+    working.
+  </p>
+
+  <h2>2. Data that stays on your Mac</h2>
+  <p>
+    Settings, per-app rules, the activation code, the trial start date and the
+    frozen-app recovery record are stored in the app’s own configuration on your
+    Mac. They are not uploaded. Licence verification uses a public key built into
+    the app, so activation works with no network at all. Apart from the update
+    check in section 1d, the app is local.
+  </p>
+
+  <h2>3. This website</h2>
+  <p>
+    These pages are static files. They set no cookies and load no analytics, no
+    advertising and no third-party fonts or scripts. The language switch stores
+    one preference — <code>mca-lang</code> — in your browser’s local storage;
+    it never leaves your browser. The site is hosted on GitHub Pages, so GitHub
+    receives the usual request information (such as your IP address) under
+    <a href="https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement">GitHub’s privacy statement</a>.
+  </p>
+
+  <h2>4. What the app does not do</h2>
+  <ul>
+    <li>No analytics, telemetry, crash reporting, advertising or tracking SDK.</li>
+    <li>No account, sign-in or cloud sync.</li>
+    <li>No screen capture, keystroke logging or reading of window contents.</li>
+    <li>No upload of file names, file paths, document contents or app usage history.</li>
+    <li>No periodic polling or background sync, apart from the daily update
+    check in section 1d. With a licence active the app makes one metadata
+    request per launch; a feedback report that could not be sent is retried once
+    per launch.</li>
+  </ul>
+
+  <h2>5. Your choices and rights</h2>
+  <ul>
+    <li>Leave diagnostics off — it is the default for bug reports.</li>
+    <li>Leave the email field empty if you do not want a reply.</li>
+    <li>Ask us for a copy of what we hold about you, or ask us to delete it, by
+    emailing <a href="mailto:buyer@email.com">buyer@email.com</a>.</li>
+    <li>For a public GitHub issue, you can edit or delete your own comment on
+    GitHub, or ask us to remove the issue.</li>
+  </ul>
+  <p>
+    Depending on where you live, you may have additional rights under data
+    protection law, such as access, correction, deletion, restriction or
+    objection. Email us and we will handle the request.
+  </p>
+
+  <h2>6. Retention</h2>
+  <p>
+    Feedback email is kept only as long as needed to deal with the report and
+    any follow-up. Public GitHub issues stay visible until they are closed or
+    removed; ask us and we will remove one. Licence fulfilment records are kept
+    so a purchase can be re-issued or refunded.
+  </p>
+
+  <h2>7. Service providers</h2>
+  <p>
+    We use a small number of providers to run the paid side of the app:
+    Cloudflare (the licence and feedback Worker), GitHub (releases and public
+    issues), Stripe (payments) and an email delivery provider for
+    transactional mail. They process data on our behalf or as independent
+    controllers under their own policies.
+  </p>
+
+  <h2>8. Children</h2>
+  <p>
+    The app is a developer tool and is not directed at children. We do not
+    knowingly collect data from children.
+  </p>
+
+  <h2>9. Changes</h2>
+  <p>
+    If this policy changes, the new version will be dated on this page. A change
+    that affects what the app sends will be noted in the release notes as well.
+  </p>
+
+  <h2>10. Contact</h2>
+  <p>
+    Privacy questions and requests:
+    <a href="mailto:buyer@email.com">buyer@email.com</a>.
+  </p>
+
+  <div class="legal-foot">
+    <span>© 2026 OneZion</span>
+    <span class="spacer"></span>
+    <a href="index.html">Home</a>
+    <a href="faq.html">FAQ</a>
+    <a href="terms.html">Terms</a>
+    <a href="refund.html">Refunds</a>
+    <a href="tip.html">Tip</a>
+  </div>
+</main>
+
+</body>
+</html>
