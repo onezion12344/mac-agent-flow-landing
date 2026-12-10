@@ -144,6 +144,22 @@
   .bgwin.is-eco{filter:saturate(.58) brightness(.8)}
   .bgwin.is-full{border-color:rgba(92,201,138,.38);box-shadow:0 20px 50px rgba(0,0,0,.48),0 0 30px rgba(92,201,138,.08)}
   .bgwin.is-frozen .frost{opacity:1}
+  .bgwin.is-attention{z-index:30;transform:translateY(-6px) scale(1.015);border-color:rgba(190,230,255,.55);box-shadow:0 28px 70px rgba(0,0,0,.6),0 0 44px rgba(120,180,220,.18)}
+  @keyframes frost-melt{0%{opacity:1;clip-path:circle(150% at 50% 88%)}55%{opacity:.82}100%{opacity:0;clip-path:circle(0% at 50% 88%)}}
+  .bgwin.is-thawing .frost{opacity:1;animation:frost-melt .72s cubic-bezier(.4,0,.2,1) forwards}
+  .bgwin.is-thawing{z-index:30}
+  .stage.app-expanded .bgwin.is-frozen{z-index:30}
+  .frost-pill{
+    position:absolute;left:50%;bottom:13px;transform:translateX(-50%);z-index:4;
+    display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;
+    border:1px solid rgba(190,230,255,.48);background:rgba(10,24,40,.78);
+    color:#dff4ff;font-family:var(--mono);font-size:8px;font-weight:700;letter-spacing:.6px;
+    cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s,background .2s;
+    box-shadow:0 6px 18px rgba(0,0,0,.45);backdrop-filter:blur(6px);
+  }
+  .bgwin.is-frozen .frost-pill{opacity:1;pointer-events:auto}
+  .frost-pill:hover{background:rgba(22,48,76,.92)}
+  .frost-pill svg{width:10px;height:10px}
   .bgwin.is-frozen .bg-body,.bgwin.is-frozen .bg-body *{animation-play-state:paused!important}
   .bgwin.is-frozen .bg-badge{color:#bfe9ff;border-color:rgba(190,230,255,.4);background:rgba(120,180,220,.15)}
   .bgwin.is-hidden{transform:translateY(42px) scale(.94);opacity:.1;pointer-events:none}
@@ -729,6 +745,18 @@
       el.classList.toggle('is-eco', a.mode === 'eco' && !a.frozen && !a.hidden && !a.blocked && !a.vaulted && !a.killed);
       el.classList.toggle('is-full', a.mode === 'full' && !a.frozen && !a.hidden && !a.blocked && !a.vaulted && !a.killed);
       el.classList.toggle('is-frozen', !!a.frozen);
+      el.classList.toggle('is-thawing', !!a.thawing);
+      el.classList.toggle('is-attention', state.attention === id);
+      let frostPill = el.querySelector('.frost-pill');
+      if(!frostPill){
+        frostPill = document.createElement('button');
+        frostPill.type = 'button';
+        frostPill.className = 'frost-pill';
+        frostPill.dataset.action = 'thaw-window';
+        frostPill.dataset.app = id;
+        frostPill.innerHTML = `${icon('<path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/>')} Unfreeze`;
+        el.appendChild(frostPill);
+      }
       el.classList.toggle('is-hidden', !!a.hidden);
       el.classList.toggle('is-blocked', !!a.blocked);
       el.classList.toggle('is-vaulted', !!a.vaulted);
@@ -759,6 +787,8 @@
       el.style.setProperty('--p', p);
     });
     document.body.classList.toggle('low-motion', !!state.settings.lowMotion);
+    const stage = document.querySelector('.stage');
+    if(stage) stage.classList.toggle('app-expanded', $('#app').classList.contains('is-expanded'));
   }
 
   function renderTabs(){
@@ -1018,11 +1048,19 @@
   }
   function toggleFreeze(id){
     const a = state.apps[id]; if(!a) return;
+    const wasFrozen = a.frozen;
     a.frozen = !a.frozen;
     if(a.frozen) a.state = 'waiting_resource';
+    if(wasFrozen) a.thawing = true;
+    state.attention = id;
     log(`${a.name} ${a.frozen?'frozen':'thawed'}`);
     toast(`<b>${esc(a.name)}</b> ${a.frozen?'frozen — SIGSTOP':'thawed — SIGCONT'}.`);
     render();
+    setTimeout(() => {
+      a.thawing = false;
+      if(state.attention === id) state.attention = null;
+      render();
+    }, wasFrozen ? 820 : 560);
   }
   function setFocusMode(id, mode){
     const a = state.apps[id]; if(!a) return;
@@ -1077,18 +1115,29 @@
   }
 
   document.addEventListener('click', e => {
+    const el = e.target.closest('[data-action]');
+    const action = el?.dataset.action;
+    const appId = el?.dataset.app;
+    // The Unfreeze pill sits inside a background window; it must win over the
+    // window's own click-to-select handler, especially when the app window is
+    // minimised or expanded over the window.
+    if(action === 'thaw-window'){
+      if(appId) toggleFreeze(appId);
+      return;
+    }
     const bg = e.target.closest('.bgwin');
     if(bg){
       state.activeApp = bg.dataset.app;
       state.tab = 'workload';
+      // A background window is still reachable when the demo app is minimised
+      // or closed. Bring the app back so the Workload controls are usable.
+      $('#app').classList.remove('is-minimized','is-closed');
+      $('#reopen').hidden = true;
       render();
       toast(`Selected <b>${esc(state.apps[bg.dataset.app].name)}</b> in Workload.`);
       return;
     }
-    const el = e.target.closest('[data-action]');
     if(!el) return;
-    const action = el.dataset.action;
-    const appId = el.dataset.app;
     switch(action){
       case 'tab': navigate(el.dataset.tab); break;
       case 'why': openLog(); break;
@@ -1108,7 +1157,12 @@
       case 'relaunch': {
         const a = state.apps[appId]; a.killed = false; log(`${a.name} relaunched`); toast(`<b>${esc(a.name)}</b> relaunched.`); render(); break;
       }
-      case 'thaw-all': Object.values(state.apps).forEach(a=>{a.frozen=false}); log('All frozen apps thawed'); toast('All frozen apps thawed.'); render(); break;
+      case 'thaw-all': {
+        Object.entries(state.apps).forEach(([id,a])=>{ if(a.frozen){ a.frozen=false; a.thawing=true; state.attention=id; } });
+        log('All frozen apps thawed'); toast('All frozen apps thawed.'); render();
+        setTimeout(()=>{ Object.values(state.apps).forEach(a=>{a.thawing=false}); state.attention=null; render(); }, 850);
+        break;
+      }
       case 'lease-on': {
         const a = state.apps.claude; a.lease = true; a.state = 'running'; a.mode = 'full'; log('Wake lease acquired — Claude Code running'); toast('<b>Wake lease</b> acquired. Claude Code keeps the Mac awake.'); render(); break;
       }
@@ -1157,7 +1211,7 @@
       }); break;
       case 'close-app': $('#app').classList.add('is-closed'); $('#reopen').hidden = false; toast('Demo app closed. Reopen it with the button.'); break;
       case 'minimize-app': $('#app').classList.add('is-minimized'); $('#reopen').hidden = false; break;
-      case 'zoom-app': $('#app').classList.toggle('is-expanded'); break;
+      case 'zoom-app': $('#app').classList.toggle('is-expanded'); syncChrome(); break;
       case 'reopen': $('#app').classList.remove('is-closed','is-minimized'); $('#reopen').hidden = true; break;
       case 'modal-cancel': closeLogModal(); break;
       case 'modal-confirm': { const cb = confirmCallback; if(cb) cb(); closeLogModal(); break; }
