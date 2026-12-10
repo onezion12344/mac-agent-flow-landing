@@ -7,6 +7,12 @@
     <language>en</language>
     <item>
       <title>Version 3.0.0</title>
+      <pubDate>Thu, 10 Dec 2026 16:41:06 GMT</pubDate>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <enclosure url="https://github.com/onezion12344/mac-agent-flow-landing/releases/download/v3.0.0-beta/MacAgentFlow-3.0.0.dmg" length="29889313" type="application/octet-stream" sparkle:version="306" sparkle:shortVersionString="3.0.0" sparkle:edSignature="AzrE+1UAGaqCjlMAHOxYj2LDicJaRCcsC+YSWiL2Mh31q86spVW+cB7svI9PxXihywOPjLcjPJNRitRxTZBqAg==" />
+    </item>
+    <item>
+      <title>Version 3.0.0</title>
       <pubDate>Wed, 09 Dec 2026 20:27:15 GMT</pubDate>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
       <enclosure url="https://github.com/onezion12344/mac-agent-flow-landing/releases/download/v3.0.0-beta/MacAgentFlow-3.0.0.dmg" length="29880425" type="application/octet-stream" sparkle:version="305" sparkle:shortVersionString="3.0.0" sparkle:edSignature="v4d0R6YIa08k5w4+2GWxpfDOfqHd4HRGW7U/FugdilwcwBSVKdmBlWI+iZjoLo7LxqNCtI1fpmasjyPjwTThBA==" />
