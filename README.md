@@ -31,7 +31,7 @@ and shows what every app and agent is doing to its memory, heat and cores.
 | 🎯 **Focus modes** | **Hide**, **Block** (with a challenge) and **Vault** — no Accessibility or Screen Recording permission needed. |
 | 🧹 **Disk & sleep blockers** | Read-only cache scan; only rebuildable caches can be deleted. See which process holds a sleep assertion and stop the stoppable ones. |
 | 🔌 **MCP control surface** | Agents can declare workload, inspect leases, freeze/thaw app trees, and ask for file paths from the clipboard or Finder. |
-| 🪟 **Liquid Glass UI** | A SwiftUI glass titlebar strip and glass traffic-light controls on macOS 26+, with a material fallback for macOS 14–15. |
+| 🪟 **Liquid Glass UI** | A SwiftUI glass titlebar strip with the standard macOS traffic lights on macOS 26+, and a material fallback for macOS 14–15. |
 
 ## 🚀 Install
 

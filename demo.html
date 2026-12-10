@@ -189,19 +189,21 @@
   .app.is-closed{display:none}
   .app.is-expanded{width:1000px;height:640px}
   .titlebar{
-    height:42px;flex:none;display:flex;align-items:center;gap:10px;padding:0 13px;
+    height:42px;flex:none;display:flex;align-items:center;gap:10px;padding:0 13px 0 9px;
     border-bottom:1px solid rgba(30,48,80,.7);
     background:linear-gradient(180deg,rgba(30,50,78,.45),rgba(13,27,42,.25));
     backdrop-filter:blur(16px);
   }
-  .traffic{display:flex;gap:7px;align-items:center;margin-right:3px}
+  /* macOS 27 standard geometry: 14 pt buttons, 9 pt gaps, first at x=9. */
+  .traffic{display:flex;gap:9px;align-items:center;margin-right:4px}
   .tl{
-    width:13px;height:13px;border-radius:50%;border:1px solid rgba(255,255,255,.24);
+    width:14px;height:14px;border-radius:50%;border:.5px solid rgba(0,0,0,.24);
     padding:0;cursor:pointer;position:relative;display:grid;place-items:center;
-    box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 1px 2px rgba(0,0,0,.3);
-    transition:filter .2s,transform .2s;
+    box-shadow:inset 0 .5px 1px rgba(255,255,255,.38),0 .5px 1px rgba(0,0,0,.28);
+    transition:filter .2s;
   }
-  .tl:hover{filter:brightness(1.14);transform:scale(1.06)}
+  .tl:hover{filter:brightness(1.08)}
+  .tl:active{filter:brightness(.84)}
   .tl span{font-family:var(--mono);font-size:7px;font-weight:800;color:rgba(0,0,0,.62);opacity:0;line-height:1;transition:opacity .15s}
   .tl:hover span{opacity:1}
   .tl-close{background:radial-gradient(circle at 35% 28%,#ff9a91,#e85b4f 58%,#c7443a)}
