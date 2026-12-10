@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mac Agent Flow — interactive demo</title>
+<style>
+  :root{
+    --bg:#07111d; --surface:#0d1b2a; --card:#13233a; --card2:#162236;
+    --border:#1e3050; --border-soft:rgba(74,173,173,.22);
+    --text:#f5eeda; --muted:#8a9ab0; --dim:#5f7188;
+    --gold:#f0c04a; --orange:#e8935a; --teal:#3a8a8a; --teal-bright:#4aadad;
+    --red:#e06c5a; --green:#5cc98a; --blue:#6aa7ff;
+    --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","PingFang SC","Segoe UI",sans-serif;
+    --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+    --shadow:0 28px 80px rgba(0,0,0,.55);
+  }
+  *{box-sizing:border-box}
+  html,body{min-height:100%}
+  body{
+    margin:0; color:var(--text); font:13px/1.5 var(--font);
+    background:
+      radial-gradient(900px 620px at 12% 6%, rgba(58,138,138,.20), transparent 62%),
+      radial-gradient(760px 540px at 90% 10%, rgba(240,192,74,.10), transparent 60%),
+      radial-gradient(900px 700px at 50% 110%, rgba(80,120,200,.13), transparent 66%),
+      var(--bg);
+    overflow-x:hidden;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; opacity:.42;
+    background-image:radial-gradient(rgba(255,255,255,.055) 1px, transparent 1px);
+    background-size:22px 22px;
+    mask-image:linear-gradient(to bottom, black, transparent 78%);
+  }
+  button{font:inherit;color:inherit}
+  button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible{
+    outline:2px solid var(--gold); outline-offset:2px;
+  }
+  a{color:var(--teal-bright)}
+  ::selection{background:rgba(240,192,74,.28)}
+
+  .demo-top{
+    position:relative; z-index:40; display:flex; align-items:center; gap:12px;
+    max-width:1180px; margin:0 auto; padding:16px 24px 4px;
+  }
+  .demo-top .brand{display:flex;align-items:center;gap:9px;color:var(--text);text-decoration:none;font-weight:650;letter-spacing:-.2px}
+  .demo-top .brand img{width:28px;height:28px;border-radius:8px}
+  .demo-pill{
+    font-family:var(--mono);font-size:8.5px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+    color:var(--teal-bright);border:1px solid rgba(74,173,173,.35);background:rgba(58,138,138,.12);
+    padding:3px 8px;border-radius:999px;
+  }
+  .demo-top .spacer{flex:1}
+  .demo-top .top-link,.demo-top button{
+    font-family:var(--mono);font-size:9px;letter-spacing:.7px;text-transform:uppercase;
+    color:var(--muted);background:transparent;border:1px solid var(--border);border-radius:8px;
+    padding:6px 9px;cursor:pointer;text-decoration:none;
+  }
+  .demo-top .top-link:hover,.demo-top button:hover{color:var(--text);border-color:var(--teal)}
+
+  .stage{
+    position:relative; z-index:1; max-width:1120px; height:680px; margin:14px auto 26px;
+    border:1px solid rgba(74,173,173,.16); border-radius:28px; overflow:hidden;
+    background:
+      radial-gradient(620px 400px at 18% 18%, rgba(58,138,138,.16), transparent 66%),
+      radial-gradient(560px 400px at 84% 20%, rgba(240,192,74,.08), transparent 66%),
+      linear-gradient(145deg,#0a1625,#07111d 58%,#091625);
+    box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.045);
+  }
+  .stage::before{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background-image:radial-gradient(rgba(255,255,255,.06) 1px, transparent 1px);
+    background-size:24px 24px; opacity:.4;
+    mask-image:radial-gradient(ellipse at 50% 45%, black, transparent 78%);
+  }
+  .stage::after{
+    content:"INTERACTIVE SIMULATION · NOT YOUR MAC";
+    position:absolute; left:50%; bottom:10px; transform:translateX(-50%);
+    font-family:var(--mono); font-size:7.5px; letter-spacing:1.6px; color:rgba(138,154,176,.42);
+    white-space:nowrap; pointer-events:none;
+  }
+
+  /* background windows */
+  .bgwin{
+    position:absolute; border:1px solid rgba(30,48,80,.9); border-radius:13px; overflow:hidden;
+    background:linear-gradient(180deg,rgba(19,35,58,.96),rgba(9,20,34,.97));
+    box-shadow:0 20px 50px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.04);
+    transition:transform .35s cubic-bezier(.2,.8,.2,1), opacity .35s, filter .35s, border-color .35s;
+    cursor:pointer;
+  }
+  .bgwin:hover{border-color:rgba(74,173,173,.5)}
+  .win-claude{left:18px;top:54px;width:304px;height:232px;z-index:2}
+  .win-xcode{right:20px;top:78px;width:322px;height:242px;z-index:3}
+  .win-docker{right:54px;bottom:34px;width:286px;height:172px;z-index:2}
+  .win-finder{left:42px;bottom:30px;width:262px;height:160px;z-index:2}
+  .bg-titlebar{
+    display:flex;align-items:center;gap:6px;height:28px;padding:0 9px;
+    border-bottom:1px solid rgba(30,48,80,.7);background:rgba(8,18,30,.62);
+    font-family:var(--mono);font-size:8.5px;color:var(--muted);letter-spacing:.2px;
+  }
+  .bg-dots{display:flex;gap:4px;margin-right:4px}
+  .bg-dots i{width:6px;height:6px;border-radius:50%;background:#33465f}
+  .bgwin .bg-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bg-badge{
+    margin-left:auto;font-family:var(--mono);font-size:7px;font-weight:700;letter-spacing:.8px;
+    text-transform:uppercase;padding:2px 6px;border-radius:999px;
+    color:var(--teal-bright);border:1px solid rgba(74,173,173,.35);background:rgba(58,138,138,.14);
+    white-space:nowrap;
+  }
+  .bg-body{height:calc(100% - 28px);padding:10px 11px;font-family:var(--mono);font-size:8.5px;line-height:1.65;color:var(--muted);overflow:hidden;position:relative}
+  .term-line{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .term-line .ok{color:var(--green)}
+  .term-line .gold{color:var(--gold)}
+  .term-line .teal{color:var(--teal-bright)}
+  .term-line .dim{color:var(--dim)}
+  .term-cursor{display:inline-block;width:6px;height:10px;background:var(--teal-bright);vertical-align:-1px;animation:blink 1.1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .build-track{height:6px;border-radius:999px;background:rgba(30,48,80,.8);overflow:hidden;margin:9px 0 6px}
+  .build-track i{display:block;height:100%;width:38%;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--gold));animation:build 3.4s ease-in-out infinite}
+  @keyframes build{0%{width:12%}55%{width:72%}100%{width:94%}}
+  .docker-row{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid rgba(30,48,80,.45)}
+  .docker-row:last-child{border-bottom:0}
+  .docker-row b{font-weight:600;color:var(--text);font-size:8px}
+  .docker-row small{color:var(--dim)}
+  .finder-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .finder-item{display:flex;align-items:center;gap:5px;padding:5px 6px;border:1px solid rgba(30,48,80,.5);border-radius:6px;background:rgba(19,35,58,.5);font-size:7.5px}
+  .finder-item i{width:9px;height:9px;border-radius:2px;background:linear-gradient(135deg,var(--teal),var(--gold));opacity:.7}
+  .frost{
+    position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;
+    background:
+      radial-gradient(120px 80px at 20% 18%, rgba(210,240,255,.26), transparent 70%),
+      radial-gradient(160px 100px at 82% 78%, rgba(210,240,255,.20), transparent 70%),
+      linear-gradient(140deg, rgba(190,230,255,.16), rgba(80,130,180,.06));
+    box-shadow:inset 0 0 40px rgba(210,240,255,.24);
+  }
+  .frost::after{content:"";position:absolute;inset:0;background-image:linear-gradient(115deg,transparent 47%,rgba(255,255,255,.12) 48%,transparent 49%),linear-gradient(25deg,transparent 47%,rgba(255,255,255,.08) 48%,transparent 49%);background-size:38px 38px;opacity:.6}
+  .lock{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6px;
+    background:rgba(7,17,29,.72);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .3s;
+    font-family:var(--mono);font-size:8px;letter-spacing:1px;color:var(--orange);text-transform:uppercase;
+  }
+  .lock svg{width:14px;height:14px}
+  .zzz{position:absolute;right:10px;bottom:8px;font-family:var(--mono);font-size:12px;color:var(--muted);opacity:0;transition:opacity .3s}
+  .bgwin.is-eco{filter:saturate(.58) brightness(.8)}
+  .bgwin.is-full{border-color:rgba(92,201,138,.38);box-shadow:0 20px 50px rgba(0,0,0,.48),0 0 30px rgba(92,201,138,.08)}
+  .bgwin.is-frozen .frost{opacity:1}
+  .bgwin.is-frozen .bg-body,.bgwin.is-frozen .bg-body *{animation-play-state:paused!important}
+  .bgwin.is-frozen .bg-badge{color:#bfe9ff;border-color:rgba(190,230,255,.4);background:rgba(120,180,220,.15)}
+  .bgwin.is-hidden{transform:translateY(42px) scale(.94);opacity:.1;pointer-events:none}
+  .bgwin.is-blocked .lock{opacity:1}
+  .bgwin.is-blocked .bg-body{filter:blur(2px)}
+  .bgwin.is-vaulted{transform:scale(.05) translate(0,160px);opacity:0;pointer-events:none}
+  .bgwin.is-asleep{filter:grayscale(1) brightness(.48);opacity:.42}
+  .bgwin.is-asleep .bg-body,.bgwin.is-asleep .bg-body *{animation-play-state:paused!important}
+  .bgwin.is-asleep .zzz{opacity:1}
+  .bgwin.is-killed{display:none}
+  .bgwin.is-eco .bg-badge{color:var(--gold);border-color:rgba(240,192,74,.35);background:rgba(240,192,74,.1)}
+  .bgwin.is-asleep .bg-badge{color:var(--dim);border-color:var(--border);background:rgba(30,48,80,.4)}
+
+  /* the app window */
+  .app{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:10;
+    width:760px;height:580px;border:1px solid rgba(74,173,173,.24);border-radius:18px;overflow:hidden;
+    background:linear-gradient(180deg,rgba(23,40,63,.985),rgba(12,25,40,.99));
+    box-shadow:0 38px 100px rgba(0,0,0,.68),0 0 80px rgba(58,138,138,.06),inset 0 1px 0 rgba(255,255,255,.07);
+    display:flex;flex-direction:column;transition:transform .35s, opacity .35s, width .35s, height .35s;
+  }
+  .app.is-minimized{transform:translate(-50%,-50%) scale(.14);opacity:.16;pointer-events:none}
+  .app.is-closed{display:none}
+  .app.is-expanded{width:1000px;height:640px}
+  .titlebar{
+    height:42px;flex:none;display:flex;align-items:center;gap:10px;padding:0 13px;
+    border-bottom:1px solid rgba(30,48,80,.7);
+    background:linear-gradient(180deg,rgba(30,50,78,.45),rgba(13,27,42,.25));
+    backdrop-filter:blur(16px);
+  }
+  .traffic{display:flex;gap:7px;align-items:center;margin-right:3px}
+  .tl{
+    width:13px;height:13px;border-radius:50%;border:1px solid rgba(255,255,255,.24);
+    padding:0;cursor:pointer;position:relative;display:grid;place-items:center;
+    box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 1px 2px rgba(0,0,0,.3);
+    transition:filter .2s,transform .2s;
+  }
+  .tl:hover{filter:brightness(1.14);transform:scale(1.06)}
+  .tl span{font-family:var(--mono);font-size:7px;font-weight:800;color:rgba(0,0,0,.62);opacity:0;line-height:1;transition:opacity .15s}
+  .tl:hover span{opacity:1}
+  .tl-close{background:radial-gradient(circle at 35% 28%,#ff9a91,#e85b4f 58%,#c7443a)}
+  .tl-min{background:radial-gradient(circle at 35% 28%,#ffe08c,#e9b52c 58%,#c99517)}
+  .tl-zoom{background:radial-gradient(circle at 35% 28%,#9cf0b7,#43b969 58%,#2f9952)}
+  .app-title{font-weight:650;font-size:12px;letter-spacing:-.1px}
+  .app-ver{font-family:var(--mono);font-size:8px;letter-spacing:1px;color:var(--dim);border:1px solid var(--border);border-radius:999px;padding:2px 7px}
+  .app-live{margin-left:auto;display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:7.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim)}
+  .app-live i{width:5px;height:5px;border-radius:50%;background:var(--teal-bright);box-shadow:0 0 8px rgba(74,173,173,.9);animation:pulse 2s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.4}}
+
+  .app-body{flex:1;display:flex;min-height:0}
+  .sidebar{
+    width:148px;flex:none;display:flex;flex-direction:column;padding:12px 9px;
+    border-right:1px solid rgba(30,48,80,.7);background:rgba(7,17,29,.34);
+  }
+  .side-brand{display:flex;align-items:center;gap:7px;padding:3px 7px 14px;border-bottom:1px solid rgba(30,48,80,.55);margin-bottom:9px}
+  .side-brand img{width:23px;height:23px;border-radius:6px}
+  .side-brand b{font-size:10px;font-weight:650;display:block;line-height:1.2}
+  .side-brand small{display:block;font-family:var(--mono);font-size:6.5px;color:var(--dim);letter-spacing:.7px;text-transform:uppercase;margin-top:2px}
+  .nav{display:flex;flex-direction:column;gap:2px}
+  .nav button{
+    display:flex;align-items:center;gap:8px;width:100%;padding:7px 8px;border:1px solid transparent;border-radius:8px;
+    background:transparent;color:var(--muted);cursor:pointer;text-align:left;font-size:10px;font-weight:500;
+    transition:background .18s,color .18s,border-color .18s;
+  }
+  .nav button:hover{color:var(--text);background:rgba(255,255,255,.035)}
+  .nav button.on{color:var(--text);background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(19,35,58,.65));border-color:rgba(74,173,173,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+  .nav svg{width:13px;height:13px;flex:none;opacity:.85}
+  .side-foot{margin-top:auto;padding:10px 7px 2px;border-top:1px solid rgba(30,48,80,.55);font-family:var(--mono);font-size:6.8px;color:var(--dim);line-height:1.6}
+  .side-foot .dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--teal-bright);margin-right:4px;box-shadow:0 0 6px rgba(74,173,173,.8)}
+
+  .main{flex:1;min-width:0;overflow-y:auto;padding:17px 18px 22px;scrollbar-width:thin;scrollbar-color:rgba(74,173,173,.3) transparent}
+  .main::-webkit-scrollbar{width:8px}
+  .main::-webkit-scrollbar-thumb{background:rgba(74,173,173,.22);border-radius:8px}
+  .view-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:13px}
+  .view-head h2{font-size:20px;font-weight:650;letter-spacing:-.5px;margin:0;line-height:1.15}
+  .view-head p{font-size:9.5px;color:var(--muted);margin:4px 0 0;max-width:470px;line-height:1.5}
+  .view-head .head-actions{margin-left:auto;display:flex;gap:6px;flex:none}
+
+  .card{
+    border:1px solid var(--border);border-radius:13px;background:linear-gradient(180deg,rgba(19,35,58,.88),rgba(13,27,42,.78));
+    padding:12px 13px;box-shadow:inset 0 1px 0 rgba(255,255,255,.035);
+  }
+  .card-label{font-family:var(--mono);font-size:7.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--gold)}
+  .card-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:10px;font-weight:600}
+  .card-head small{margin-left:auto;font-family:var(--mono);font-size:7px;color:var(--dim);font-weight:400;letter-spacing:.4px}
+  .sub{font-size:9px;color:var(--muted)}
+  .muted{color:var(--muted)}
+  .mono{font-family:var(--mono)}
+  .tiny{font-size:8px;line-height:1.5}
+  .btn{
+    border:1px solid var(--border);border-radius:8px;background:rgba(19,35,58,.7);color:var(--text);
+    padding:6px 9px;font-size:9px;font-weight:600;cursor:pointer;transition:background .18s,border-color .18s,transform .18s;
+    display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+  }
+  .btn:hover{background:rgba(30,48,80,.75);border-color:rgba(74,173,173,.45);transform:translateY(-1px)}
+  .btn:active{transform:translateY(0)}
+  .btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
+  .btn.gold{background:linear-gradient(135deg,rgba(240,192,74,.96),rgba(232,147,90,.9));color:#0b1724;border-color:transparent;box-shadow:0 4px 18px rgba(240,192,74,.18)}
+  .btn.gold:hover{filter:brightness(1.06)}
+  .btn.ghost{background:transparent}
+  .btn.danger{color:var(--red);border-color:rgba(224,108,90,.35)}
+  .btn.danger:hover{background:rgba(224,108,90,.1);border-color:rgba(224,108,90,.6)}
+  .btn.tiny{padding:4px 7px;font-size:8px;border-radius:6px}
+  .btn svg{width:11px;height:11px}
+
+  .status-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .power-card{
+    background:
+      radial-gradient(220px 120px at 12% 0%,rgba(240,192,74,.16),transparent 70%),
+      linear-gradient(180deg,rgba(24,42,64,.94),rgba(12,25,40,.9));
+    border-color:rgba(240,192,74,.28);
+  }
+  .power-value{font-size:29px;font-weight:720;letter-spacing:-1.2px;line-height:1.08;margin:3px 0 1px}
+  .power-actions{display:flex;align-items:center;gap:7px;margin-top:10px;flex-wrap:wrap}
+  .companion-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;background:radial-gradient(200px 130px at 50% 10%,rgba(58,138,138,.16),transparent 70%),linear-gradient(180deg,rgba(19,35,58,.88),rgba(13,27,42,.78))}
+  .companion{position:relative;width:70px;height:70px;display:grid;place-items:center}
+  .companion::before{content:"";position:absolute;inset:0;border-radius:20px;background:radial-gradient(circle,rgba(240,192,74,.18),transparent 68%);filter:blur(8px)}
+  .companion img{width:58px;height:58px;border-radius:16px;position:relative;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+  .bubble{font-family:var(--mono);font-size:7.5px;letter-spacing:1px;text-transform:uppercase;color:var(--teal-bright)}
+  .companion-caption{font-size:8px;color:var(--dim)}
+  .stat-row{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .stat{border:1px solid var(--border);border-radius:11px;background:rgba(19,35,58,.55);padding:9px 10px}
+  .stat span{display:block;font-family:var(--mono);font-size:7px;letter-spacing:1.1px;text-transform:uppercase;color:var(--dim)}
+  .stat b{display:block;font-size:15px;font-weight:650;margin-top:2px}
+  .cores-card,.lease-card{grid-column:1/-1}
+  .core-bars{display:flex;gap:4px;height:42px;align-items:flex-end;margin:3px 0 7px}
+  .core-bars i{flex:1;border-radius:3px 3px 1px 1px;min-height:5px;transition:height .55s cubic-bezier(.2,.8,.2,1),opacity .3s;opacity:.9}
+  .core-bars i.perf{background:linear-gradient(180deg,var(--gold),rgba(240,192,74,.55))}
+  .core-bars i.eff{background:linear-gradient(180deg,var(--teal-bright),rgba(58,138,138,.6))}
+  .core-legend{display:flex;gap:14px;font-family:var(--mono);font-size:7px;color:var(--dim)}
+  .core-legend .perf{color:var(--gold)}
+  .core-legend .eff{color:var(--teal-bright)}
+  .lease-list{display:flex;flex-direction:column;gap:6px}
+  .lease-row{display:flex;align-items:center;gap:7px;padding:6px 8px;border:1px solid rgba(30,48,80,.65);border-radius:8px;background:rgba(9,20,34,.42);font-size:9px}
+  .lease-row b{font-weight:600}
+  .lease-row small{margin-left:auto;font-family:var(--mono);font-size:7px;color:var(--dim)}
+  .lease-row .dot{width:5px;height:5px;border-radius:50%;background:var(--green);box-shadow:0 0 7px rgba(92,201,138,.7);flex:none}
+  .empty-lease{font-size:9px;color:var(--dim);padding:7px 0}
+
+  .timer-layout{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .timer-card{display:flex;flex-direction:column;align-items:center;gap:9px}
+  .timer-ring{
+    width:154px;height:154px;border-radius:50%;display:grid;place-items:center;position:relative;
+    background:conic-gradient(var(--gold) calc(var(--p,0)*1%),rgba(30,48,80,.8) 0);
+    transition:background .5s;
+  }
+  .timer-ring::before{content:"";position:absolute;inset:8px;border-radius:50%;background:linear-gradient(180deg,#13233a,#0c1928)}
+  .timer-ring>div{position:relative;text-align:center}
+  .timer-ring b{display:block;font-size:24px;font-weight:700;letter-spacing:-.8px;font-variant-numeric:tabular-nums}
+  .timer-ring small{display:block;font-family:var(--mono);font-size:7px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);margin-top:2px}
+  .presets{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+  .presets button{font-family:var(--mono);font-size:8px;padding:5px 7px;border:1px solid var(--border);border-radius:7px;background:rgba(19,35,58,.55);color:var(--muted);cursor:pointer}
+  .presets button:hover{border-color:var(--teal);color:var(--text)}
+  .presets button.on{border-color:rgba(240,192,74,.55);color:var(--gold);background:rgba(240,192,74,.08)}
+  .switch{display:inline-flex;align-items:center;gap:6px;font-size:8.5px;color:var(--muted);cursor:pointer}
+  .switch input{appearance:none;width:25px;height:14px;border-radius:999px;background:rgba(30,48,80,.9);border:1px solid var(--border);position:relative;cursor:pointer;transition:background .2s}
+  .switch input::after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:var(--muted);top:1px;left:2px;transition:transform .2s,background .2s}
+  .switch input:checked{background:rgba(58,138,138,.65);border-color:rgba(74,173,173,.5)}
+  .switch input:checked::after{transform:translateX(10px);background:var(--text)}
+
+  .toolbar{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+  .search{flex:1;min-width:120px;display:flex;align-items:center;gap:5px;border:1px solid var(--border);border-radius:8px;background:rgba(9,20,34,.45);padding:5px 7px}
+  .search input{flex:1;min-width:0;border:0;background:transparent;color:var(--text);font-size:9px;outline:none}
+  .search input::placeholder{color:var(--dim)}
+  .search svg{width:11px;height:11px;color:var(--dim)}
+  .seg{display:inline-flex;border:1px solid var(--border);border-radius:7px;overflow:hidden;background:rgba(9,20,34,.4)}
+  .seg button{border:0;border-right:1px solid rgba(30,48,80,.7);background:transparent;color:var(--dim);font-family:var(--mono);font-size:7px;padding:4px 5px;cursor:pointer}
+  .seg button:last-child{border-right:0}
+  .seg button:hover{color:var(--text)}
+  .seg button.on{background:rgba(240,192,74,.14);color:var(--gold)}
+  .seg button.on.eco{background:rgba(240,192,74,.16);color:var(--gold)}
+  .seg button.on.full{background:rgba(92,201,138,.14);color:var(--green)}
+  .seg button.on.auto{background:rgba(58,138,138,.18);color:var(--teal-bright)}
+  .seg button.on.default{background:rgba(138,154,176,.12);color:var(--muted)}
+
+  .wl-table{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:11px;overflow:hidden;background:rgba(9,20,34,.25)}
+  .wl-row{display:grid;grid-template-columns:minmax(0,1fr) 48px 42px 142px 66px;align-items:center;gap:6px;padding:8px 9px;border-bottom:1px solid rgba(30,48,80,.55);font-size:9px;transition:background .2s}
+  .wl-row:last-child{border-bottom:0}
+  .wl-row:hover{background:rgba(255,255,255,.025)}
+  .wl-row.active{background:rgba(240,192,74,.07)}
+  .wl-name{min-width:0}
+  .wl-name b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wl-name small{display:block;font-family:var(--mono);font-size:7px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+  .wl-num{font-family:var(--mono);font-size:8px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+  .wl-actions{display:flex;gap:3px;justify-content:flex-end}
+  .wl-actions .btn{padding:3px 5px;font-size:7px;border-radius:5px}
+  .agent-card{margin-top:9px}
+  .agent-line{display:flex;align-items:center;gap:7px;padding:6px 0;border-bottom:1px solid rgba(30,48,80,.45);font-size:8.5px}
+  .agent-line:last-of-type{border-bottom:0}
+  .agent-line b{font-weight:600}
+  .agent-line small{color:var(--dim);font-family:var(--mono);font-size:7px}
+  .agent-line .spacer{flex:1}
+  .agent-actions{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}
+  .settings-mini{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+  .mini-toggle{display:flex;align-items:center;gap:7px;padding:6px 7px;border:1px solid rgba(30,48,80,.6);border-radius:8px;background:rgba(9,20,34,.35);font-size:8px}
+  .mini-toggle span{color:var(--muted)}
+  .mini-toggle .switch{margin-left:auto}
+
+  .focus-layout{display:grid;grid-template-columns:1fr 1.1fr;gap:9px}
+  .focus-apps{display:flex;flex-direction:column;gap:5px}
+  .focus-row{display:flex;align-items:center;gap:6px;padding:6px 7px;border:1px solid rgba(30,48,80,.6);border-radius:8px;background:rgba(9,20,34,.35);font-size:8.5px}
+  .focus-row b{font-weight:600;min-width:64px}
+  .focus-row .seg{margin-left:auto}
+  .focus-row .seg button{padding:3px 4px;font-size:6.5px}
+  .challenge-box{margin-top:8px;padding:8px;border:1px solid rgba(232,147,90,.3);border-radius:9px;background:rgba(232,147,90,.06)}
+  .challenge-box p{font-size:8px;color:var(--muted);margin:0 0 6px}
+  .challenge-box input{width:48px;border:1px solid var(--border);border-radius:5px;background:rgba(9,20,34,.7);color:var(--text);padding:3px 5px;font-size:9px}
+
+  .disk-list{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+  .disk-row{display:flex;align-items:center;gap:7px;padding:7px 8px;border:1px solid rgba(30,48,80,.6);border-radius:8px;background:rgba(9,20,34,.35);font-size:8.5px}
+  .disk-row b{font-weight:600;min-width:96px}
+  .disk-row small{color:var(--dim);font-family:var(--mono);font-size:7px}
+  .disk-row .bar{height:4px;flex:1;border-radius:999px;background:rgba(30,48,80,.7);overflow:hidden}
+  .disk-row .bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--gold));transition:width .5s}
+  .disk-row .size{font-family:var(--mono);font-size:8px;color:var(--gold);min-width:48px;text-align:right}
+  .disk-total{display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid rgba(30,48,80,.55);font-family:var(--mono);font-size:8px;color:var(--muted)}
+
+  .blocker-row{display:flex;align-items:center;gap:8px;padding:7px 8px;border-bottom:1px solid rgba(30,48,80,.5);font-size:8.5px}
+  .blocker-row:last-child{border-bottom:0}
+  .blocker-row b{font-weight:600}
+  .blocker-row small{color:var(--dim);font-family:var(--mono);font-size:7px}
+  .blocker-row .spacer{flex:1}
+
+  .settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .settings-grid .card{min-width:0}
+  .setting-line{display:flex;align-items:center;gap:7px;padding:6px 0;border-bottom:1px solid rgba(30,48,80,.45);font-size:8.5px}
+  .setting-line:last-child{border-bottom:0}
+  .setting-line .switch{margin-left:auto}
+  .setting-line small{display:block;color:var(--dim);font-size:7px;margin-top:1px}
+  .code-input{display:flex;gap:5px;margin-top:7px}
+  .code-input input{flex:1;min-width:0;border:1px solid var(--border);border-radius:6px;background:rgba(9,20,34,.6);color:var(--text);font-size:8px;padding:5px 6px;font-family:var(--mono)}
+  .mcp-list{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+  .mcp-list code{font-family:var(--mono);font-size:7px;color:var(--teal-bright);border:1px solid rgba(74,173,173,.25);border-radius:5px;padding:2px 5px;background:rgba(58,138,138,.08)}
+  .danger-card{border-color:rgba(224,108,90,.3);background:rgba(224,108,90,.04)}
+
+  .pill{display:inline-flex;align-items:center;border-radius:999px;padding:2px 6px;font-family:var(--mono);font-size:6.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;border:1px solid transparent}
+  .pill.full{color:var(--green);border-color:rgba(92,201,138,.3);background:rgba(92,201,138,.09)}
+  .pill.eco{color:var(--gold);border-color:rgba(240,192,74,.3);background:rgba(240,192,74,.08)}
+  .pill.auto{color:var(--teal-bright);border-color:rgba(74,173,173,.3);background:rgba(58,138,138,.1)}
+  .pill.default{color:var(--dim);border-color:var(--border);background:rgba(30,48,80,.3)}
+  .pill.frozen{color:#bfe9ff;border-color:rgba(190,230,255,.35);background:rgba(120,180,220,.12)}
+
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);z-index:90;
+    max-width:min(440px,calc(100vw - 32px));padding:9px 13px;border:1px solid rgba(74,173,173,.35);
+    border-radius:10px;background:rgba(13,27,42,.96);box-shadow:0 16px 50px rgba(0,0,0,.5);
+    font-size:9px;color:var(--text);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  .toast b{color:var(--gold)}
+
+  .modal-backdrop{
+    position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;
+    background:rgba(3,9,16,.72);backdrop-filter:blur(6px);
+  }
+  .modal-backdrop[hidden]{display:none}
+  .modal{
+    width:min(390px,100%);border:1px solid var(--border);border-radius:15px;
+    background:linear-gradient(180deg,#15263d,#0c1928);box-shadow:0 30px 90px rgba(0,0,0,.65);
+    padding:16px;animation:modalIn .2s ease-out;
+  }
+  @keyframes modalIn{from{opacity:0;transform:translateY(8px) scale(.98)}}
+  .modal h3{margin:0 0 6px;font-size:14px;font-weight:650}
+  .modal p{margin:0;color:var(--muted);font-size:9px;line-height:1.6}
+  .modal-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:14px}
+  .log-list{display:flex;flex-direction:column;gap:5px;max-height:300px;overflow:auto;margin-top:8px}
+  .log-row{display:flex;gap:7px;font-size:8.5px;padding:5px 0;border-bottom:1px solid rgba(30,48,80,.45)}
+  .log-row time{font-family:var(--mono);font-size:7px;color:var(--dim);flex:none;padding-top:1px}
+  .log-row span{color:var(--muted)}
+
+  .reopen{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;
+    border:1px solid rgba(240,192,74,.4);border-radius:11px;background:rgba(13,27,42,.95);
+    color:var(--gold);padding:11px 15px;font-size:10px;font-weight:650;cursor:pointer;
+    box-shadow:0 20px 60px rgba(0,0,0,.5);
+  }
+
+  .embed .demo-top{display:none}
+  .embed .stage{height:680px;margin:0;border-radius:0;border:0;box-shadow:none}
+  .embed .stage::after{bottom:6px}
+
+  body.low-motion *,body.low-motion *::before,body.low-motion *::after{
+    animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important;
+  }
+
+  @media (max-width:900px){
+    .stage{height:auto;min-height:640px;padding:16px}
+    .app{position:relative;left:auto;top:auto;transform:none;width:min(760px,100%);height:620px;margin:0 auto}
+    .app.is-minimized{transform:scale(.14)}
+    .app.is-expanded{width:min(1000px,100%);height:640px}
+    .bgwin{display:none}
+    .stage::after{position:static;display:block;text-align:center;padding:12px 0 0;transform:none}
+  }
+  @media (max-width:720px){
+    .demo-top{padding:12px 14px 2px;flex-wrap:wrap}
+    .demo-top .top-link{display:none}
+    .stage{border-radius:16px;margin:10px;padding:0;min-height:0}
+    .app{height:720px;border-radius:14px}
+    .app-body{flex-direction:column}
+    .sidebar{width:100%;flex-direction:row;align-items:center;padding:7px 8px;border-right:0;border-bottom:1px solid rgba(30,48,80,.7);overflow-x:auto}
+    .side-brand{display:none}
+    .nav{flex-direction:row;gap:2px}
+    .nav button{padding:6px 8px;font-size:8.5px;white-space:nowrap}
+    .nav svg{display:none}
+    .side-foot{display:none}
+    .main{padding:13px 12px 18px}
+    .status-grid,.timer-layout,.focus-layout,.settings-grid{grid-template-columns:1fr}
+    .stat-row{grid-template-columns:repeat(3,1fr)}
+    .view-head h2{font-size:18px}
+    .wl-row{grid-template-columns:minmax(0,1fr) 42px 36px 118px 58px;padding:7px 7px;gap:4px}
+    .wl-row .seg button{padding:3px 4px;font-size:6px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+  }
+</style>
+</head>
+<body>
+<div class="demo-top">
+  <a class="brand" href="index.html"><img src="assets/app-icon.png" alt="">Mac Agent Flow</a>
+  <span class="demo-pill">Interactive demo</span>
+  <span class="spacer"></span>
+  <button type="button" data-action="reset-demo">Reset</button>
+  <a class="top-link" href="index.html">Back to site ↗</a>
+</div>
+
+<div class="stage" id="stage">
+  <div class="bgwin win-claude" data-app="claude" role="button" tabindex="0" aria-label="Claude Code window; click to select it in Workload">
+    <div class="bg-titlebar"><span class="bg-dots"><i></i><i></i><i></i></span><span class="bg-title">claude — ~/Projects/agent</span><span class="bg-badge" data-badge="claude">Full</span></div>
+    <div class="bg-body">
+      <div class="term-line"><span class="teal">$</span> claude</div>
+      <div class="term-line"><span class="ok">✓</span> read 14 files <span class="dim">· 0.8s</span></div>
+      <div class="term-line"><span class="gold">●</span> editing Sources/MCACore/Session.swift</div>
+      <div class="term-line"><span class="dim">  running tests…</span></div>
+      <div class="term-line"><span class="ok">✓</span> 375 tests passed</div>
+      <div class="term-line"><span class="gold">●</span> writing report…<span class="term-cursor"></span></div>
+    </div>
+    <div class="frost"></div>
+    <div class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Blocked by Focus</div>
+    <div class="zzz">z z Z</div>
+  </div>
+
+  <div class="bgwin win-xcode" data-app="xcode" role="button" tabindex="0" aria-label="Xcode window; click to select it in Workload">
+    <div class="bg-titlebar"><span class="bg-dots"><i></i><i></i><i></i></span><span class="bg-title">Xcode — Mac Agent Flow</span><span class="bg-badge" data-badge="xcode">Eco</span></div>
+    <div class="bg-body">
+      <div class="term-line"><span class="teal">Build</span> Mac Agent Flow <span class="dim">· arm64</span></div>
+      <div class="build-track"><i></i></div>
+      <div class="term-line"><span class="ok">✓</span> Compiling MCACore</div>
+      <div class="term-line"><span class="gold">●</span> Linking Mac Agent Flow</div>
+      <div class="term-line"><span class="dim">  4.1 GB · 62% CPU before Eco</span></div>
+    </div>
+    <div class="frost"></div>
+    <div class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Blocked by Focus</div>
+    <div class="zzz">z z Z</div>
+  </div>
+
+  <div class="bgwin win-docker" data-app="docker" role="button" tabindex="0" aria-label="Docker window; click to select it in Workload">
+    <div class="bg-titlebar"><span class="bg-dots"><i></i><i></i><i></i></span><span class="bg-title">Docker Desktop</span><span class="bg-badge" data-badge="docker">Auto</span></div>
+    <div class="bg-body">
+      <div class="docker-row"><b>mca-postgres</b><small>running · 1.2 GB</small></div>
+      <div class="docker-row"><b>redis</b><small>running · 0.2 GB</small></div>
+      <div class="docker-row"><b>buildkit</b><small>idle</small></div>
+    </div>
+    <div class="frost"></div>
+    <div class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Blocked by Focus</div>
+    <div class="zzz">z z Z</div>
+  </div>
+
+  <div class="bgwin win-finder" data-app="finder" role="button" tabindex="0" aria-label="Finder window; click to select it in Workload">
+    <div class="bg-titlebar"><span class="bg-dots"><i></i><i></i><i></i></span><span class="bg-title">Finder — Projects</span><span class="bg-badge" data-badge="finder">Default</span></div>
+    <div class="bg-body">
+      <div class="finder-grid">
+        <div class="finder-item"><i></i>Mac Agent Flow</div>
+        <div class="finder-item"><i></i>lucas-dse</div>
+        <div class="finder-item"><i></i>OpenMontage</div>
+        <div class="finder-item"><i></i>spanish-notes</div>
+      </div>
+    </div>
+    <div class="frost"></div>
+    <div class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Blocked by Focus</div>
+    <div class="zzz">z z Z</div>
+  </div>
+
+  <section class="app" id="app" aria-label="Mac Agent Flow interactive demo">
+    <header class="titlebar">
+      <div class="traffic">
+        <button class="tl tl-close" data-action="close-app" aria-label="Close demo app"><span>×</span></button>
+        <button class="tl tl-min" data-action="minimize-app" aria-label="Minimise demo app"><span>−</span></button>
+        <button class="tl tl-zoom" data-action="zoom-app" aria-label="Expand demo app"><span>+</span></button>
+      </div>
+      <span class="app-title">Mac Agent Flow</span>
+      <span class="app-ver">3.0.0</span>
+      <span class="app-live"><i></i> Live demo</span>
+    </header>
+    <div class="app-body">
+      <aside class="sidebar">
+        <div class="side-brand"><img src="assets/app-icon.png" alt=""><div><b>Mac Agent Flow</b><small>Interactive demo</small></div></div>
+        <nav class="nav" id="tabs" aria-label="Demo tabs"></nav>
+        <div class="side-foot"><span class="dot"></span>Helper connected<br>Pro · 3-month trial</div>
+      </aside>
+      <main class="main" id="view"></main>
+    </div>
+  </section>
+
+  <button class="reopen" id="reopen" data-action="reopen" hidden>Reopen Mac Agent Flow</button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modal-backdrop" id="modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle">Confirm</h3>
+    <p id="modalBody"></p>
+    <div class="modal-actions">
+      <button class="btn ghost" type="button" data-action="modal-cancel">Cancel</button>
+      <button class="btn danger" type="button" id="modalConfirm" data-action="modal-confirm">Confirm</button>
+    </div>
+  </div>
+</div>
+<noscript><p style="max-width:760px;margin:24px auto;padding:0 20px;color:#8a9ab0">The interactive demo needs JavaScript. The real app is native Swift/AppKit and does not need a browser.</p></noscript>
+
+<script>
+(() => {
+  'use strict';
+  const KEY = 'mca-demo-v1';
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const params = new URLSearchParams(location.search);
+  if (params.get('embed')) document.body.classList.add('embed');
+
+  const TABS = [
+    { id:'status', label:'Status', icon:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2.5"/>' },
+    { id:'timer', label:'Timer', icon:'<circle cx="12" cy="13" r="7"/><path d="M12 9v4l2.5 2.5M9 3h6"/>' },
+    { id:'workload', label:'Workload', icon:'<path d="M4 7h16M4 12h16M4 17h10"/><circle cx="18" cy="17" r="2"/>' },
+    { id:'focus', label:'Focus', icon:'<path d="M12 3l7 3v5c0 4.4-3 7.5-7 9-4-1.5-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/>' },
+    { id:'disk', label:'Disk', icon:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M8 15h2"/>' },
+    { id:'blockers', label:'Sleep blockers', icon:'<path d="M20 15.5A8 8 0 0 1 8.5 4 8 8 0 1 0 20 15.5z"/><path d="M17 4l3 3-3 3"/>' },
+    { id:'settings', label:'Settings', icon:'<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 0 0-1.7-1L14.5 3h-4l-.4 2.6a7 7 0 0 0-1.7 1l-2.3-1-2 3.4L6.1 11a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7 7 0 0 0 1.7-1l2.3 1 2-3.4-2-1.5c.1-.3.1-.7.1-1z"/>' }
+  ];
+
+  const DISK_ITEMS = [
+    { id:'derived', name:'Xcode DerivedData', detail:'rebuildable', size:8.2 },
+    { id:'docker', name:'Docker images', detail:'unused layers', size:3.4 },
+    { id:'npm', name:'npm / pnpm cache', detail:'rebuildable', size:1.2 },
+    { id:'trash', name:'Trash', detail:'user files', size:0.6 }
+  ];
+
+  const BLOCKERS = [
+    { id:'caffeinate', name:'caffeinate', pid: 7341, kind:'PreventUserIdleSystemSleep', stoppable:true },
+    { id:'claude', name:'Claude Code', pid: 8120, kind:'PreventUserIdleSystemSleep', stoppable:true },
+    { id:'music', name:'Music', pid: 9012, kind:'PreventUserIdleDisplaySleep', stoppable:false }
+  ];
+
+  const initial = () => ({
+    tab:'status', awake:true, session:'forever', remaining:0, display:false,
+    apps:{
+      claude:{ name:'Claude Code', detail:'2 sessions', project:'~/Projects/agent', harness:'claude', mem:2.4, cpu:34, mode:'full', frozen:false, hidden:false, blocked:false, vaulted:false, killed:false, lease:true, state:'running' },
+      xcode:{ name:'Xcode', detail:'build', project:'~/Projects/mac-agent-flow', harness:'xcode', mem:4.1, cpu:62, mode:'eco', frozen:false, hidden:false, blocked:false, vaulted:false, killed:false, lease:false, state:'idle' },
+      docker:{ name:'Docker', detail:'idle', project:'', harness:'', mem:1.8, cpu:9, mode:'auto', frozen:false, hidden:false, blocked:false, vaulted:false, killed:false, lease:false, state:'idle' },
+      finder:{ name:'Finder', detail:'idle', project:'', harness:'', mem:0.3, cpu:2, mode:'default', frozen:false, hidden:false, blocked:false, vaulted:false, killed:false, lease:false, state:'idle' }
+    },
+    focus:{ active:false, minutes:25, remaining:0, challenge:'math' },
+    disk:{ scanned:false, items: DISK_ITEMS.map(x => ({...x})), purged:false },
+    blockers: BLOCKERS.map(x => ({...x})),
+    settings:{ pro:true, trial:63, lowMotion:false, thermal:true, agentNative:true, frost:true, pin:false, startup:false },
+    log:[
+      { t:'now', text:'Session started — Forever' },
+      { t:'now', text:'Eco applied to Xcode' },
+      { t:'now', text:'Wake lease: Claude Code running' }
+    ],
+    activeApp:null,
+    sort:'mem',
+    query:''
+  });
+
+  function loadState(){
+    const base = initial();
+    try{
+      const raw = localStorage.getItem(KEY);
+      if(!raw) return base;
+      const saved = JSON.parse(raw);
+      return {
+        ...base, ...saved,
+        apps:{ ...base.apps, ...(saved.apps || {}) },
+        focus:{ ...base.focus, ...(saved.focus || {}) },
+        disk:{ ...base.disk, ...(saved.disk || {}) },
+        settings:{ ...base.settings, ...(saved.settings || {}) },
+        blockers: Array.isArray(saved.blockers) ? saved.blockers : base.blockers,
+        log: Array.isArray(saved.log) ? saved.log : base.log
+      };
+    }catch{ return base; }
+  }
+
+  let state = loadState();
+  let toastTimer = null;
+  let confirmCallback = null;
+  let focusTimer = null;
+  let lastSave = 0;
+
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch{}
+  }
+  function log(text){
+    state.log.unshift({ t:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}), text });
+    state.log = state.log.slice(0,40);
+    save();
+  }
+  function toast(text){
+    const el = $('#toast');
+    el.innerHTML = text;
+    el.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('on'), 2600);
+  }
+  function fmt(sec){
+    sec = Math.max(0, Math.round(sec));
+    const h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60), s = sec%60;
+    if(h) return `${h}h ${String(m).padStart(2,'0')}m`;
+    if(m) return `${m}m ${String(s).padStart(2,'0')}s`;
+    return `${s}s`;
+  }
+  function appCpu(id){
+    const a = state.apps[id];
+    if(!a || !state.awake || a.killed || a.frozen || a.hidden || a.blocked || a.vaulted) return 0;
+    let base = a.cpu;
+    if(a.mode === 'eco') base *= .35;
+    else if(a.mode === 'auto') base *= .55;
+    else if(a.mode === 'full') base *= 1.1;
+    if(a.lease && a.state === 'running') base *= 1.08;
+    return Math.max(0, Math.round(base));
+  }
+  function totalCpu(){
+    return Object.keys(state.apps).reduce((sum,id) => sum + appCpu(id), 0);
+  }
+  function energy(){
+    const c = totalCpu();
+    return c < 55 ? 'Low' : c < 120 ? 'Moderate' : 'High';
+  }
+  function heat(){
+    const c = totalCpu();
+    return c < 85 ? 'Nominal' : c < 145 ? 'Warm' : 'High';
+  }
+  function companionState(){
+    if(!state.awake) return 'Sleeping';
+    if(heat() === 'High') return 'Hot';
+    if(totalCpu() < 18) return 'Tired';
+    return 'Awake';
+  }
+  function statusValue(){
+    if(!state.awake) return 'Off';
+    if(state.session === 'forever') return 'Forever';
+    return fmt(state.remaining);
+  }
+  function statusLabel(){
+    return state.awake ? 'Sleep disabled' : 'Sleep enabled';
+  }
+  function leaseApps(){
+    if(!state.awake) return [];
+    return Object.entries(state.apps)
+      .filter(([,a]) => a.lease && !a.killed && (a.state === 'running' || a.state === 'waiting_resource'))
+      .map(([id,a]) => ({id, ...a}));
+  }
+  function modeLabel(mode){
+    return mode === 'eco' ? 'Eco' : mode === 'full' ? 'Full' : mode === 'auto' ? 'Auto' : 'Default';
+  }
+  function coreBarsHTML(){
+    let html = '';
+    for(let i=0;i<12;i++) html += `<i class="${i<8?'perf':'eff'}" style="height:18%"></i>`;
+    return html;
+  }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function icon(path){
+    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
+  }
+
+  function syncChrome(){
+    const total = totalCpu();
+    $$('.bgwin').forEach(el => {
+      const id = el.dataset.app;
+      const a = state.apps[id];
+      if(!a) return;
+      el.classList.toggle('is-eco', a.mode === 'eco' && !a.frozen && !a.hidden && !a.blocked && !a.vaulted && !a.killed);
+      el.classList.toggle('is-full', a.mode === 'full' && !a.frozen && !a.hidden && !a.blocked && !a.vaulted && !a.killed);
+      el.classList.toggle('is-frozen', !!a.frozen);
+      el.classList.toggle('is-hidden', !!a.hidden);
+      el.classList.toggle('is-blocked', !!a.blocked);
+      el.classList.toggle('is-vaulted', !!a.vaulted);
+      el.classList.toggle('is-killed', !!a.killed);
+      el.classList.toggle('is-asleep', !state.awake);
+      const badge = $(`[data-badge="${id}"]`, el);
+      if(badge){
+        badge.textContent = a.killed ? 'Killed' : a.frozen ? 'Frozen' : a.vaulted ? 'Vaulted' : a.blocked ? 'Blocked' : a.hidden ? 'Hidden' : modeLabel(a.mode);
+        badge.className = 'bg-badge' + (a.frozen ? ' frozen' : '');
+      }
+    });
+    const load = Math.min(100, Math.max(4, total / 1.8));
+    $$('.core-bars i').forEach((bar,i) => {
+      const jitter = 0.72 + ((i * 37) % 47) / 100;
+      const height = Math.max(6, Math.min(100, load * jitter + (i < 8 ? 6 : 0)));
+      bar.style.height = `${height}%`;
+      bar.style.opacity = state.awake ? '.9' : '.35';
+    });
+    $$('[data-live="energy"]').forEach(el => el.textContent = energy());
+    $$('[data-live="heat"]').forEach(el => el.textContent = heat());
+    $$('[data-live="statusLabel"]').forEach(el => el.textContent = statusLabel());
+    $$('[data-live="statusValue"]').forEach(el => el.textContent = statusValue());
+    $$('[data-live="companion"]').forEach(el => el.textContent = companionState());
+    $$('[data-live="timerValue"]').forEach(el => el.textContent = statusValue());
+    $$('[data-live="focusRemaining"]').forEach(el => el.textContent = state.focus.active ? fmt(state.focus.remaining) + ' left' : 'optional timer');
+    $$('[data-live="timerRing"]').forEach(el => {
+      const p = state.session === 'timer' && state.remaining > 0 ? Math.max(0, Math.min(100, 100 - (state.remaining / (state.sessionSeconds || state.remaining)) * 100)) : (state.session === 'forever' ? 100 : 0);
+      el.style.setProperty('--p', p);
+    });
+    document.body.classList.toggle('low-motion', !!state.settings.lowMotion);
+  }
+
+  function renderTabs(){
+    const nav = $('#tabs');
+    nav.innerHTML = TABS.map(t => `<button type="button" class="${state.tab===t.id?'on':''}" data-action="tab" data-tab="${t.id}">${icon(t.icon)}<span>${t.label}</span></button>`).join('');
+  }
+
+  function statusView(){
+    const leases = leaseApps();
+    return `
+      <div class="view-head">
+        <div><h2>Status</h2><p>A living read on the Mac — energy, heat and every core, measured.</p></div>
+        <div class="head-actions"><button class="btn ghost tiny" data-action="why">Why?</button></div>
+      </div>
+      <div class="status-grid">
+        <section class="card power-card">
+          <div class="card-label" data-live="statusLabel">${statusLabel()}</div>
+          <div class="power-value" data-live="statusValue">${statusValue()}</div>
+          <div class="sub">Lid closed · ${state.display ? 'display kept awake' : 'display can sleep'}</div>
+          <div class="power-actions">
+            <button class="btn tiny" data-action="sleep-now" ${state.awake?'':'disabled'}>Sleep now</button>
+            <label class="switch"><input type="checkbox" data-toggle="display" ${state.display?'checked':''}><span>Display awake</span></label>
+          </div>
+        </section>
+        <section class="card companion-card">
+          <div class="companion"><img src="assets/app-icon.png" alt="Mac Agent Flow icon" onerror="this.style.display='none'"></div>
+          <div class="bubble" data-live="companion">${companionState()}</div>
+          <div class="companion-caption">${state.awake?'Lid closed · agents running':'Mac can sleep now'}</div>
+        </section>
+        <div class="stat-row">
+          <div class="stat"><span>Energy</span><b data-live="energy">${energy()}</b></div>
+          <div class="stat"><span>Heat</span><b data-live="heat">${heat()}</b></div>
+          <div class="stat"><span>Cores</span><b>12</b></div>
+        </div>
+        <section class="card cores-card">
+          <div class="card-head"><span>CPU cores</span><small>8 performance · 4 efficiency</small></div>
+          <div class="core-bars">${coreBarsHTML()}</div>
+          <div class="core-legend"><span class="perf">8 performance</span><span class="eff">4 efficiency</span></div>
+        </section>
+        <section class="card lease-card">
+          <div class="card-head"><span>Awake because</span><button class="btn ghost tiny" data-action="why">Why?</button></div>
+          ${leases.length ? `<div class="lease-list">${leases.map(a => `<div class="lease-row"><span class="dot"></span><b>${esc(a.name)}</b><small>${esc(a.project || a.harness)} · ${a.state.replace('_',' ')}</small></div>`).join('')}</div>` : `<div class="empty-lease">${state.awake?'Manual keep-awake session — no agent leases.':'Sleep is not being held.'}</div>`}
+          ${state.awake?`<div class="power-actions"><button class="btn tiny" data-action="sleep-now">Sleep now</button></div>`:''}
+        </section>
+      </div>`;
+  }
+
+  function timerView(){
+    const p = state.session === 'timer' && state.remaining > 0 ? Math.max(0, Math.min(100, 100 - (state.remaining / (state.sessionSeconds || state.remaining)) * 100)) : (state.session === 'forever' ? 100 : 0);
+    return `
+      <div class="view-head"><div><h2>Timer</h2><p>Start a keep-awake session. Forever mode holds sleep until you stop it.</p></div></div>
+      <div class="timer-layout">
+        <section class="card timer-card">
+          <div class="timer-ring" data-live="timerRing" style="--p:${p}"><div><b data-live="timerValue">${statusValue()}</b><small>remaining</small></div></div>
+          <div class="presets">
+            ${[['30m',1800],['1h',3600],['2h',7200],['4h',14400]].map(([label,secs])=>`<button type="button" data-action="start" data-secs="${secs}" class="${state.session==='timer'&&state.remaining===secs?'on':''}">${label}</button>`).join('')}
+            <button type="button" data-action="start" data-secs="0" class="${state.session==='forever'?'on':''}">Forever</button>
+          </div>
+          <button class="btn ${state.awake?'danger':'gold'}" type="button" data-action="${state.awake?'sleep-now':'start-forever'}">${state.awake?'Stop keep-awake':'Start forever'}</button>
+          <label class="switch"><input type="checkbox" data-toggle="display" ${state.display?'checked':''}><span>Keep display awake too</span></label>
+        </section>
+        <section class="card">
+          <div class="card-label">Session</div>
+          <div class="card-head" style="margin-top:6px"><span>${state.awake?'Sleep is disabled':'Sleep is normal'}</span><small>${state.session==='forever'?'forever':state.session==='timer'?'timer':'off'}</small></div>
+          <p class="sub" style="font-size:8.5px">When a timer ends, the app restores normal sleep. The ≤2% battery guard always wins over any session.</p>
+          <div class="setting-line" style="margin-top:8px"><span>Display awake</span><label class="switch"><input type="checkbox" data-toggle="display" ${state.display?'checked':''}><span></span></label></div>
+          <div class="setting-line"><span>Wake lease</span><span class="pill ${leaseApps().length?'full':'default'}">${leaseApps().length?leaseApps().length+' holder(s)':'none'}</span></div>
+          <button class="btn tiny ghost" style="margin-top:8px" data-action="why">Why is it awake?</button>
+        </section>
+      </div>`;
+  }
+
+  function workloadRows(){
+    let apps = Object.entries(state.apps);
+    if(state.query.trim()){
+      const q = state.query.toLowerCase();
+      apps = apps.filter(([,a]) => (a.name + ' ' + a.detail + ' ' + a.project).toLowerCase().includes(q));
+    }
+    apps.sort((a,b) => state.sort === 'cpu' ? appCpu(b[0]) - appCpu(a[0]) : b[1].mem - a[1].mem);
+    return apps.map(([id,a]) => {
+      const cpu = appCpu(id);
+      const killed = a.killed;
+      const frozen = a.frozen;
+      return `<div class="wl-row ${state.activeApp===id?'active':''}">
+        <div class="wl-name"><b>${esc(a.name)} ${killed?'<span class="pill default">killed</span>':''}</b><small>${esc(a.detail)}${a.project?' · '+esc(a.project):''}${a.lease?' · lease':''}</small></div>
+        <div class="wl-num">${a.mem.toFixed(1)} GB</div>
+        <div class="wl-num">${cpu}%</div>
+        <div class="seg">${['eco','full','auto','default'].map(m=>`<button type="button" class="${m} ${a.mode===m?'on':''}" data-action="mode" data-app="${id}" data-mode="${m}" aria-pressed="${a.mode===m}">${modeLabel(m)}</button>`).join('')}</div>
+        <div class="wl-actions">
+          ${killed?`<button class="btn tiny" data-action="relaunch" data-app="${id}">Relaunch</button>`:`<button class="btn tiny" data-action="freeze" data-app="${id}">${frozen?'Thaw':'Freeze'}</button><button class="btn tiny danger" data-action="kill" data-app="${id}">Kill</button>`}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function workloadView(){
+    const claude = state.apps.claude;
+    return `
+      <div class="view-head"><div><h2>Workload</h2><p>Per-app memory, CPU and scheduling. Eco, Full and Auto are advisory macOS QoS — not a hard quota.</p></div></div>
+      <div class="toolbar">
+        <label class="search">${icon('<circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/>')}<input type="search" placeholder="Search apps, projects, agents…" value="${esc(state.query)}" data-input="search"></label>
+        <div class="seg"><button type="button" class="${state.sort==='mem'?'on':''}" data-action="sort" data-sort="mem">By memory</button><button type="button" class="${state.sort==='cpu'?'on':''}" data-action="sort" data-sort="cpu">By CPU</button></div>
+        <button class="btn tiny ghost" data-action="thaw-all">Thaw all</button>
+      </div>
+      <div class="wl-table">${workloadRows() || '<div class="empty-lease" style="padding:14px">No matching apps.</div>'}</div>
+      <section class="card agent-card">
+        <div class="card-head"><span>Agent sessions</span><small>wake leases</small></div>
+        <div class="agent-line"><span class="dot" style="width:5px;height:5px;border-radius:50%;background:${claude.lease?'var(--green)':'var(--dim)'};box-shadow:0 0 7px ${claude.lease?'rgba(92,201,138,.7)':'transparent'}"></span><b>Claude Code</b><small>${esc(claude.project)} · ${esc(claude.harness)}</small><span class="spacer"></span><span class="pill ${claude.lease?'full':'default'}">${claude.state}</span></div>
+        <div class="agent-actions">
+          <button class="btn tiny gold" data-action="lease-on">Declare running lease</button>
+          <button class="btn tiny" data-action="lease-off">Finish task</button>
+          <button class="btn tiny ghost" data-action="why">Decision log</button>
+        </div>
+      </section>
+      <div class="settings-mini">
+        <div class="mini-toggle"><span>Thermal guard</span><label class="switch"><input type="checkbox" data-toggle="thermal" ${state.settings.thermal?'checked':''}><span></span></label></div>
+        <div class="mini-toggle"><span>Agent-native rules</span><label class="switch"><input type="checkbox" data-toggle="agentNative" ${state.settings.agentNative?'checked':''}><span></span></label></div>
+        <div class="mini-toggle"><span>Frost overlay</span><label class="switch"><input type="checkbox" data-toggle="frost" ${state.settings.frost?'checked':''}><span></span></label></div>
+        <div class="mini-toggle"><span>Low motion</span><label class="switch"><input type="checkbox" data-toggle="lowMotion" ${state.settings.lowMotion?'checked':''}><span></span></label></div>
+      </div>`;
+  }
+
+  function focusModeFor(a){
+    return a.vaulted ? 'vault' : a.blocked ? 'block' : a.hidden ? 'hide' : 'off';
+  }
+
+  function focusView(){
+    const challenge = state.focus.challenge;
+    return `
+      <div class="view-head"><div><h2>Focus</h2><p>Hide sends an app away; Block adds a challenge; Vault moves the .app bundle. Modes apply immediately.</p></div></div>
+      <div class="focus-layout">
+        <section class="card">
+          <div class="card-label">Focus session</div>
+          <div class="card-head" style="margin-top:6px"><span>${state.focus.active?'Focus is on':'No focus session'}</span><small data-live="focusRemaining">${state.focus.active?fmt(state.focus.remaining)+' left':'optional timer'}</small></div>
+          <div class="presets" style="justify-content:flex-start">
+            ${[25,50,90].map(m=>`<button type="button" class="${state.focus.minutes===m?'on':''}" data-action="focus-minutes" data-minutes="${m}">${m}m</button>`).join('')}
+          </div>
+          <div class="power-actions">
+            <button class="btn ${state.focus.active?'danger':'gold'} tiny" data-action="${state.focus.active?'focus-stop':'focus-start'}">${state.focus.active?'Stop focus':'Start focus'}</button>
+          </div>
+          <div class="setting-line" style="margin-top:8px"><span>Challenge</span><select class="btn tiny" data-input="challenge" style="padding:4px 6px"><option value="math" ${challenge==='math'?'selected':''}>Math</option><option value="wait" ${challenge==='wait'?'selected':''}>Wait</option><option value="type" ${challenge==='type'?'selected':''}>Type</option></select></div>
+          <p class="sub" style="font-size:8px;margin-top:7px">Modes are always-on; the session is only a timer. Vault asks for confirmation because the app disappears from Spotlight.</p>
+        </section>
+        <section class="card">
+          <div class="card-head"><span>Apps</span><small>Off · Hide · Block · Vault</small></div>
+          <div class="focus-apps">
+            ${Object.entries(state.apps).filter(([,a])=>!a.killed).map(([id,a])=>`<div class="focus-row"><b>${esc(a.name)}</b><span class="seg">${[['off','Off'],['hide','Hide'],['block','Block'],['vault','Vault']].map(([m,l])=>`<button type="button" class="${m} ${focusModeFor(a)===m?'on':''}" data-action="focus-mode" data-app="${id}" data-mode="${m}">${l}</button>`).join('')}</span></div>`).join('')}
+          </div>
+          ${state.apps.claude.blocked || state.apps.xcode.blocked || state.apps.docker.blocked ? `
+          <div class="challenge-box">
+            <p>Claude Code is blocked. Solve <b>7 + 8</b> to unlock it.</p>
+            <div style="display:flex;gap:6px;align-items:center"><input type="text" inputmode="numeric" data-input="challenge-answer" placeholder="?"><button class="btn tiny" data-action="focus-unlock">Unlock</button></div>
+          </div>` : ''}
+        </section>
+      </div>`;
+  }
+
+  function diskView(){
+    const total = state.disk.items.reduce((n,i)=>n+i.size,0);
+    return `
+      <div class="view-head"><div><h2>Disk</h2><p>Read-only scan. Only rebuildable caches can be deleted here; user files are never touched.</p></div></div>
+      <div class="power-actions">
+        <button class="btn tiny ${state.disk.scanned?'ghost':'gold'}" data-action="disk-scan">${state.disk.scanned?'Rescan':'Scan caches'}</button>
+        <button class="btn tiny danger" data-action="disk-purge">Purge buffer cache</button>
+      </div>
+      ${state.disk.scanned?`<div class="disk-list">
+        ${state.disk.items.map(item=>`<div class="disk-row"><b>${esc(item.name)}</b><small>${esc(item.detail)}</small><span class="bar"><i style="width:${Math.min(100,item.size/8.2*100)}%"></i></span><span class="size">${item.size.toFixed(1)} GB</span><button class="btn tiny danger" data-action="disk-delete" data-id="${item.id}">Delete</button></div>`).join('') || '<div class="empty-lease">Nothing left to clean.</div>'}
+        <div class="disk-total"><span>Rebuildable total</span><b>${total.toFixed(1)} GB</b></div>
+      </div>`:`<div class="card" style="margin-top:9px"><div class="empty-lease">Run a scan to see DerivedData, Docker layers, package caches and Trash.</div></div>`}`;
+  }
+
+  function blockersView(){
+    return `
+      <div class="view-head"><div><h2>Sleep blockers</h2><p>Assertions belong to the process that took them. The app can stop a stoppable one; it cannot release another process's assertion by itself.</p></div></div>
+      <section class="card">
+        <div class="card-head"><span>${state.blockers.length} assertion(s)</span><small>read-only audit</small></div>
+        ${state.blockers.length?state.blockers.map(b=>`<div class="blocker-row"><b>${esc(b.name)}</b><small>pid ${b.pid} · ${esc(b.kind)}</small><span class="spacer"></span>${b.stoppable?`<button class="btn tiny danger" data-action="blocker-stop" data-id="${b.id}">Stop</button>`:'<span class="pill default">not stoppable</span>'}</div>`).join(''):'<div class="empty-lease">No sleep assertions. The Mac can sleep normally.</div>'}
+      </section>
+      <p class="sub" style="font-size:8px;margin-top:8px">This is a simulation; nothing on your Mac is changed.</p>`;
+  }
+
+  function settingsView(){
+    return `
+      <div class="view-head"><div><h2>Settings</h2><p>Licence, helper, startup and the controls that affect the demo's behaviour.</p></div></div>
+      <div class="settings-grid">
+        <section class="card">
+          <div class="card-label">Licence</div>
+          <div class="card-head" style="margin-top:6px"><span>${state.settings.pro?'Pro':'Free'}</span><small>${state.settings.pro?'active':'trial'}</small></div>
+          <p class="sub" style="font-size:8px">Offline Ed25519 code. The demo accepts any code that starts with MCA-.</p>
+          <div class="code-input"><input type="text" placeholder="MCA-… activation code" data-input="licence"><button class="btn tiny" data-action="activate">Activate</button></div>
+        </section>
+        <section class="card">
+          <div class="card-label">Helper</div>
+          <div class="setting-line" style="margin-top:6px"><span>Privileged helper</span><span class="pill full">connected</span></div>
+          <div class="setting-line"><span>Start at login</span><label class="switch"><input type="checkbox" data-toggle="startup" ${state.settings.startup?'checked':''}><span></span></label></div>
+          <div class="setting-line"><span>Pin dashboard</span><label class="switch"><input type="checkbox" data-toggle="pin" ${state.settings.pin?'checked':''}><span></span></label></div>
+        </section>
+        <section class="card">
+          <div class="card-label">Appearance</div>
+          <div class="setting-line" style="margin-top:6px"><span>Low motion</span><label class="switch"><input type="checkbox" data-toggle="lowMotion" ${state.settings.lowMotion?'checked':''}><span></span></label></div>
+          <div class="setting-line"><span>Frost overlay</span><label class="switch"><input type="checkbox" data-toggle="frost" ${state.settings.frost?'checked':''}><span></span></label></div>
+          <div class="setting-line"><span>Thermal guard</span><label class="switch"><input type="checkbox" data-toggle="thermal" ${state.settings.thermal?'checked':''}><span></span></label></div>
+        </section>
+        <section class="card">
+          <div class="card-label">Agent control</div>
+          <p class="sub" style="font-size:8px;margin-top:6px">The real app exposes these over MCP:</p>
+          <div class="mcp-list"><code>mca_declare_workload</code><code>mca_lease_status</code><code>mca_freeze_app</code><code>mca_clipboard_files</code><code>mca_pick_files</code></div>
+        </section>
+        <section class="card danger-card" style="grid-column:1/-1">
+          <div class="card-label" style="color:var(--red)">Danger zone</div>
+          <div class="power-actions"><button class="btn tiny danger" data-action="nuclear">Nuclear shutdown</button><button class="btn tiny ghost" data-action="reset-demo">Reset demo</button></div>
+          <p class="sub" style="font-size:8px;margin-top:7px">Nuclear restores sleep, unfreezes apps and quits them. In the demo it only puts the simulated windows to sleep.</p>
+        </section>
+      </div>`;
+  }
+
+  const views = { status:statusView, timer:timerView, workload:workloadView, focus:focusView, disk:diskView, blockers:blockersView, settings:settingsView };
+
+  function render(){
+    renderTabs();
+    const view = $('#view');
+    view.innerHTML = views[state.tab]();
+    syncChrome();
+    save();
+  }
+
+  function navigate(tab){
+    state.tab = tab;
+    state.activeApp = null;
+    render();
+  }
+
+  function startSession(secs){
+    state.awake = true;
+    state.session = secs > 0 ? 'timer' : 'forever';
+    state.sessionSeconds = secs;
+    state.remaining = secs;
+    state.display = state.display;
+    log(secs > 0 ? `Keep-awake started — ${fmt(secs)}` : 'Keep-awake started — Forever');
+    toast(secs > 0 ? `<b>Sleep disabled</b> for ${fmt(secs)}.` : '<b>Sleep disabled</b> forever. Lid closed is fine.');
+    render();
+  }
+  function stopSession(reason = 'Manual stop'){
+    state.awake = false;
+    state.session = 'off';
+    state.remaining = 0;
+    log(`${reason} — normal sleep restored`);
+    toast('Normal sleep restored. Background windows are asleep.');
+    render();
+  }
+  function setMode(id, mode){
+    const a = state.apps[id]; if(!a) return;
+    a.mode = mode;
+    log(`${modeLabel(mode)} applied to ${a.name}`);
+    toast(`<b>${modeLabel(mode)}</b> · ${esc(a.name)}`);
+    render();
+  }
+  function toggleFreeze(id){
+    const a = state.apps[id]; if(!a) return;
+    a.frozen = !a.frozen;
+    if(a.frozen) a.state = 'waiting_resource';
+    log(`${a.name} ${a.frozen?'frozen':'thawed'}`);
+    toast(`<b>${esc(a.name)}</b> ${a.frozen?'frozen — SIGSTOP':'thawed — SIGCONT'}.`);
+    render();
+  }
+  function setFocusMode(id, mode){
+    const a = state.apps[id]; if(!a) return;
+    const apply = () => {
+      a.hidden = mode === 'hide'; a.blocked = mode === 'block'; a.vaulted = mode === 'vault';
+      log(`Focus ${mode} applied to ${a.name}`);
+      toast(`<b>${esc(a.name)}</b> ${mode === 'off' ? 'restored' : mode === 'hide' ? 'hidden' : mode === 'block' ? 'blocked' : 'vaulted'}.`);
+      render();
+    };
+    if(mode === 'vault'){
+      openConfirm('Vault this app?', 'The .app bundle moves out of its usual place, so Spotlight and Launchpad lose it. Documents and settings stay where they are.', apply);
+    } else apply();
+  }
+  function openConfirm(title, body, onConfirm, danger = true){
+    $('#modalTitle').textContent = title;
+    $('#modalBody').textContent = body;
+    confirmCallback = onConfirm;
+    const confirm = $('#modalConfirm');
+    confirm.className = 'btn ' + (danger ? 'danger' : 'gold');
+    confirm.hidden = false;
+    $('#modal').hidden = false;
+    confirm.focus();
+  }
+  function closeModal(){
+    $('#modal').hidden = true;
+    confirmCallback = null;
+  }
+  function openLog(){
+    const body = state.log.map(e => `<div class="log-row"><time>${esc(e.t)}</time><span>${esc(e.text)}</span></div>`).join('');
+    $('#modalTitle').textContent = 'Decision log';
+    $('#modalBody').innerHTML = `<div class="log-list">${body || '<div class="empty-lease">No decisions yet.</div>'}</div>`;
+    confirmCallback = null;
+    $('#modalConfirm').hidden = true;
+    $('#modal').hidden = false;
+    $('[data-action="modal-cancel"]').focus();
+  }
+  function closeLogModal(){
+    $('#modalConfirm').hidden = false;
+    closeModal();
+  }
+  function updateTick(){
+    if(state.awake && state.session === 'timer' && state.remaining > 0){
+      state.remaining = Math.max(0, state.remaining - 1);
+      if(state.remaining === 0) stopSession('Timer ended');
+      else { syncChrome(); if(Date.now() - lastSave > 5000){ save(); lastSave = Date.now(); } }
+    }
+    if(state.focus.active && state.focus.remaining > 0){
+      state.focus.remaining = Math.max(0, state.focus.remaining - 1);
+      if(state.focus.remaining === 0){ state.focus.active = false; log('Focus session ended'); toast('Focus session ended.'); render(); }
+      else syncChrome();
+    }
+  }
+
+  document.addEventListener('click', e => {
+    const bg = e.target.closest('.bgwin');
+    if(bg){
+      state.activeApp = bg.dataset.app;
+      state.tab = 'workload';
+      render();
+      toast(`Selected <b>${esc(state.apps[bg.dataset.app].name)}</b> in Workload.`);
+      return;
+    }
+    const el = e.target.closest('[data-action]');
+    if(!el) return;
+    const action = el.dataset.action;
+    const appId = el.dataset.app;
+    switch(action){
+      case 'tab': navigate(el.dataset.tab); break;
+      case 'why': openLog(); break;
+      case 'sleep-now': stopSession(); break;
+      case 'start-forever': startSession(0); break;
+      case 'start': startSession(Number(el.dataset.secs)); break;
+      case 'mode': setMode(appId, el.dataset.mode); break;
+      case 'freeze': toggleFreeze(appId); break;
+      case 'kill': {
+        const a = state.apps[appId];
+        openConfirm(`Kill ${a.name}?`, 'SIGTERM first, then SIGKILL only for survivors. Unsaved work in the app can be lost. In this demo the window closes; Relaunch brings it back.', () => {
+          a.killed = true; a.frozen = false; a.hidden = false; a.blocked = false; a.vaulted = false; a.lease = false; a.state = 'idle';
+          log(`${a.name} killed`); toast(`<b>${esc(a.name)}</b> killed.`); render();
+        });
+        break;
+      }
+      case 'relaunch': {
+        const a = state.apps[appId]; a.killed = false; log(`${a.name} relaunched`); toast(`<b>${esc(a.name)}</b> relaunched.`); render(); break;
+      }
+      case 'thaw-all': Object.values(state.apps).forEach(a=>{a.frozen=false}); log('All frozen apps thawed'); toast('All frozen apps thawed.'); render(); break;
+      case 'lease-on': {
+        const a = state.apps.claude; a.lease = true; a.state = 'running'; a.mode = 'full'; log('Wake lease acquired — Claude Code running'); toast('<b>Wake lease</b> acquired. Claude Code keeps the Mac awake.'); render(); break;
+      }
+      case 'lease-off': {
+        const a = state.apps.claude; a.lease = false; a.state = 'finished'; log('Claude Code finished — lease released'); toast('Lease released. Waiting-user / finished tasks do not hold sleep.'); render(); break;
+      }
+      case 'focus-mode': setFocusMode(appId, el.dataset.mode); break;
+      case 'focus-minutes': state.focus.minutes = Number(el.dataset.minutes); render(); break;
+      case 'focus-start': state.focus.active = true; state.focus.remaining = state.focus.minutes * 60; log(`Focus started — ${state.focus.minutes}m`); toast(`<b>Focus</b> started for ${state.focus.minutes} minutes.`); render(); break;
+      case 'focus-stop': state.focus.active = false; state.focus.remaining = 0; log('Focus stopped'); toast('Focus stopped. Modes stay as set.'); render(); break;
+      case 'focus-unlock': {
+        const input = $('[data-input="challenge-answer"]'); const ok = input && input.value.trim() === '15';
+        if(ok){ Object.values(state.apps).forEach(a=>{a.blocked=false}); log('Focus challenge solved — apps unblocked'); toast('Correct. Apps unblocked.'); render(); }
+        else { toast('Not quite — 7 + 8 is not that. Try again.'); if(input){ input.value=''; input.focus(); } }
+        break;
+      }
+      case 'disk-scan': state.disk.scanned = true; state.disk.purged = false; state.disk.items = DISK_ITEMS.map(x => ({...x})); log('Disk scan complete — 13.4 GB rebuildable'); toast('Scan complete. Only rebuildable caches are listed.'); render(); break;
+      case 'disk-delete': {
+        const item = state.disk.items.find(i=>i.id===el.dataset.id);
+        if(item) openConfirm(`Delete ${item.name}?`, `${item.size.toFixed(1)} GB · ${item.detail}. The app rebuilds it on demand.`, () => {
+          state.disk.items = state.disk.items.filter(i=>i.id!==item.id); log(`${item.name} deleted — ${item.size.toFixed(1)} GB`); toast(`<b>${item.name}</b> deleted.`); render();
+        });
+        break;
+      }
+      case 'disk-purge': openConfirm('Purge the buffer cache?', 'This empties the disk buffer cache. It does not free malloc/VM memory. It is safe, but the Mac may feel slower for a moment.', () => { state.disk.purged = true; log('Buffer cache purged'); toast('Buffer cache purged.'); render(); }); break;
+      case 'blocker-stop': {
+        const b = state.blockers.find(x=>x.id===el.dataset.id);
+        if(b) openConfirm(`Stop ${b.name}?`, `pid ${b.pid} · ${b.kind}. The assertion belongs to that process; stopping it may quit the app.`, () => {
+          state.blockers = state.blockers.filter(x=>x.id!==b.id); log(`${b.name} assertion stopped`); toast(`<b>${b.name}</b> stopped.`); render();
+        });
+        break;
+      }
+      case 'activate': {
+        const input = $('[data-input="licence"]');
+        if(input && input.value.trim().toUpperCase().startsWith('MCA-')){
+          state.settings.pro = true; log('Licence activated'); toast('<b>Pro</b> activated. The demo does not check the signature.'); render();
+        } else toast('Enter a code starting with MCA-.');
+        break;
+      }
+      case 'nuclear': openConfirm('Nuclear shutdown?', 'Restore sleep, unfreeze and quit every app, then shut down. In this demo only the simulated windows go to sleep.', () => {
+        state.awake = false; state.session = 'off'; state.remaining = 0; Object.values(state.apps).forEach(a=>{a.frozen=false; a.hidden=false; a.blocked=false; a.vaulted=false; a.killed=false});
+        log('Nuclear shutdown simulated'); toast('Nuclear shutdown simulated. Nothing on your Mac changed.'); render();
+      }); break;
+      case 'reset-demo': openConfirm('Reset the demo?', 'Restore the initial state and clear saved demo settings.', () => {
+        localStorage.removeItem(KEY); state = initial(); closeModal(); render(); toast('Demo reset.');
+      }); break;
+      case 'close-app': $('#app').classList.add('is-closed'); $('#reopen').hidden = false; toast('Demo app closed. Reopen it with the button.'); break;
+      case 'minimize-app': $('#app').classList.add('is-minimized'); $('#reopen').hidden = false; break;
+      case 'zoom-app': $('#app').classList.toggle('is-expanded'); break;
+      case 'reopen': $('#app').classList.remove('is-closed','is-minimized'); $('#reopen').hidden = true; break;
+      case 'modal-cancel': closeLogModal(); break;
+      case 'modal-confirm': { const cb = confirmCallback; if(cb) cb(); closeLogModal(); break; }
+      case 'sort': state.sort = el.dataset.sort; render(); break;
+    }
+  });
+
+  document.addEventListener('change', e => {
+    const t = e.target.closest('[data-toggle]');
+    if(t){
+      const key = t.dataset.toggle;
+      if(key === 'display'){ state.display = t.checked; log(t.checked?'Display will stay awake':'Display may sleep'); render(); }
+      else if(key in state.settings){ state.settings[key] = t.checked; log(`${key} ${t.checked?'on':'off'}`); render(); }
+      return;
+    }
+    const sel = e.target.closest('[data-input="challenge"]');
+    if(sel){ state.focus.challenge = sel.value; render(); }
+  });
+  document.addEventListener('input', e => {
+    const t = e.target.closest('[data-input]');
+    if(!t) return;
+    if(t.dataset.input === 'search'){
+      state.query = t.value;
+      render();
+      const next = $('[data-input="search"]'); if(next){ next.focus(); next.setSelectionRange(next.value.length,next.value.length); }
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Escape' && !$('#modal').hidden){ closeLogModal(); }
+  });
+
+  // Make background windows keyboard-selectable too.
+  $$('.bgwin').forEach(el => el.addEventListener('keydown', e => {
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); el.click(); }
+  }));
+
+  render();
+  setInterval(updateTick, 1000);
+})();
+</script>
+</body>
+</html>

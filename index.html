@@ -7,14 +7,14 @@
 <meta name="description" content="Keep your Mac awake with the lid closed, and see what every app and agent is doing to its memory, heat and cores. Native menu-bar app for macOS 14+.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Mac Agent Flow 3.0 — Close the lid. Agents keep working.">
-<meta property="og:description" content="Keep-awake and agent-aware workload control for macOS. Lid closed, no external display, every core accounted for.">
+<meta property="og:description" content="Keep-awake and agent-aware workload control for macOS. Lid closed, every core accounted for.">
 <meta property="og:image" content="https://onezion12344.github.io/mac-agent-flow-landing/assets/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://onezion12344.github.io/mac-agent-flow-landing/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Mac Agent Flow 3.0 — Close the lid. Agents keep working.">
-<meta name="twitter:description" content="Keep-awake and agent-aware workload control for macOS. Lid closed, no external display, every core accounted for.">
+<meta name="twitter:description" content="Keep-awake and agent-aware workload control for macOS. Lid closed, every core accounted for.">
 <meta name="twitter:image" content="https://onezion12344.github.io/mac-agent-flow-landing/assets/og-image.png">
 <link rel="canonical" href="https://onezion12344.github.io/mac-agent-flow-landing/">
 <link rel="icon" type="image/png" href="assets/app-icon.png">
@@ -326,16 +326,42 @@ h3 { letter-spacing: -0.2px; }
 
 .cta-row { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
 
+
+/* ═══ INTERACTIVE DEMO ═══ */
+.hero { grid-template-columns: 1fr; gap: 0; padding: 84px 0 46px; }
+.hero-copy { max-width: 820px; }
+.demo-section { padding: 8px 0 74px; }
+.demo-head { display: flex; align-items: flex-end; gap: 22px; justify-content: space-between; margin-bottom: 20px; }
+.demo-head h2 { margin-bottom: 6px; }
+.demo-head .section-sub { margin-bottom: 0; }
+.demo-open { flex: none; }
+.demo-frame {
+  border: 1px solid var(--border); border-radius: 24px; overflow: hidden;
+  background: #07111d; box-shadow: 0 30px 90px rgba(0,0,0,.35), 0 0 70px rgba(58,138,138,.05);
+}
+.demo-frame iframe { display: block; width: 100%; height: 720px; border: 0; background: #07111d; }
+.demo-note {
+  margin: 12px 2px 0; font-family: var(--font-mono); font-size: 9px; letter-spacing: .7px;
+  text-transform: uppercase; color: var(--muted-dim);
+}
+@media (max-width: 900px) { .demo-frame iframe { height: 700px; } }
+@media (max-width: 640px) {
+  .demo-head { flex-direction: column; align-items: flex-start; }
+  .demo-frame { border-radius: 16px; }
+  .demo-frame iframe { height: 760px; }
+}
+
 /* ═══════════════════════════════════════════════
    HERO
    ═══════════════════════════════════════════════ */
 .hero {
   display: grid;
-  grid-template-columns: 1.06fr 0.94fr;
-  gap: 56px;
+  grid-template-columns: 1fr;
+  gap: 0;
   align-items: center;
-  padding: 84px 0 72px;
+  padding: 84px 0 46px;
 }
+.hero-copy { max-width: 820px; }
 
 .hero-sub {
   font-size: 17px; color: var(--muted);
@@ -1069,6 +1095,7 @@ footer {
   </a>
   <div class="nav-links">
     <a href="#features" class="hide-sm" data-i18n="nav.features">Features</a>
+    <a href="#demo" class="hide-sm" data-i18n="nav.demo">Demo</a>
     <a href="#workload" class="hide-sm" data-i18n="nav.workload">Workload</a>
     <a href="#pricing" data-i18n="nav.pricing">Pricing</a>
     <a href="#faq" class="hide-sm" data-i18n="nav.faq">FAQ</a>
@@ -1098,6 +1125,7 @@ footer {
         <span data-i18n="hero.download">Download for macOS</span>
       </a>
       <a href="#pricing" class="btn btn-ghost btn-gold-ghost" data-i18n="hero.buy">Buy Pro — $9</a>
+      <a href="#demo" class="btn btn-ghost" data-i18n="hero.demo">Try the interactive demo ↓</a>
     </div>
     <div class="hero-meta reveal reveal-delay-3">
       <span data-i18n="hero.meta">Version 3.0.0 · macOS 14+ · Apple silicon · ~30 MB</span>
@@ -1111,53 +1139,30 @@ footer {
     </p>
   </div>
 
-  <div class="hero-visual reveal reveal-delay-2">
-    <div class="app-window" role="img" aria-label="Illustration of the Mac Agent Flow panel: sleep disabled forever, low energy, nominal heat, 12 cores, and per-app Eco and Full rules.">
-      <div class="app-titlebar">
-        <span class="live" aria-hidden="true"></span>
-        <b>Mac Agent Flow</b>
-        <span class="ver">3.0.0</span>
-      </div>
-      <div class="app-power">
-        <div class="label" data-i18n="mock.sleep">Sleep disabled</div>
-        <div class="value" data-i18n="mock.forever">Forever</div>
-        <div class="sub" data-i18n="mock.lid">Lid closed · no external display</div>
-      </div>
-      <div class="app-stats">
-        <div class="app-stat"><span data-i18n="mock.energy">Energy</span><b data-i18n="mock.low">Low</b></div>
-        <div class="app-stat"><span data-i18n="mock.heat">Heat</span><b data-i18n="mock.nominal">Nominal</b></div>
-        <div class="app-stat"><span data-i18n="mock.cores">Cores</span><b>12</b></div>
-      </div>
-      <div class="app-cores" aria-hidden="true">
-        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-      </div>
-      <div class="app-core-legend">
-        <span data-i18n="mock.coreLegendP">8 performance</span>
-        <span data-i18n="mock.coreLegendE">4 efficiency</span>
-      </div>
-      <div class="app-rows">
-        <div class="app-row">
-          <span>Claude Code</span><small data-i18n="mock.sessions">2 sessions</small>
-          <span class="pill pill-full" data-i18n="mock.full">Full</span>
-        </div>
-        <div class="app-row">
-          <span>Xcode</span><small data-i18n="mock.build">build</small>
-          <span class="pill pill-eco" data-i18n="mock.eco">Eco</span>
-        </div>
-        <div class="app-row">
-          <span>Docker</span><small data-i18n="mock.idle">idle</small>
-          <span class="pill pill-auto" data-i18n="mock.auto">Auto</span>
-        </div>
-      </div>
-    </div>
-    <div class="mock-note" data-i18n="mock.note">Illustration — your Mac's numbers will differ</div>
-  </div>
 </header>
+
+<!-- ═══ INTERACTIVE DEMO ═══ -->
+<section id="demo" class="demo-section">
+  <div class="container">
+    <div class="demo-head reveal">
+      <div>
+        <div class="kicker kicker-teal" data-i18n="demo.kicker">Interactive demo</div>
+        <h2 data-i18n="demo.title">The app, not a screenshot.</h2>
+        <p class="section-sub" data-i18n="demo.sub">Click any tab. Change a mode. Freeze an app. The windows behind it react.</p>
+      </div>
+      <a class="btn btn-ghost demo-open" href="demo.html" target="_blank" rel="noopener" data-i18n="demo.open">Open full screen ↗</a>
+    </div>
+    <div class="demo-frame reveal reveal-delay-1">
+      <iframe src="demo.html?embed=1" title="Mac Agent Flow interactive demo" loading="lazy"></iframe>
+    </div>
+    <p class="demo-note reveal" data-i18n="demo.note">Simulation only — it does not read or control your Mac.</p>
+  </div>
+</section>
 
 <!-- ═══ TICKER ═══ -->
 <div class="ticker" aria-hidden="true">
   <div class="ticker-track">
-    <span data-i18n="ticker.line">LID CLOSED · AGENTS KEEP WORKING · NO EXTERNAL DISPLAY</span><span data-i18n="ticker.line">LID CLOSED · AGENTS KEEP WORKING · NO EXTERNAL DISPLAY</span><span data-i18n="ticker.line">LID CLOSED · AGENTS KEEP WORKING · NO EXTERNAL DISPLAY</span><span data-i18n="ticker.line">LID CLOSED · AGENTS KEEP WORKING · NO EXTERNAL DISPLAY</span><span data-i18n="ticker.line">LID CLOSED · AGENTS KEEP WORKING · NO EXTERNAL DISPLAY</span><span data-i18n="ticker.line">LID CLOSED · AGENTS KEEP WORKING · NO EXTERNAL DISPLAY</span>
+    <span data-i18n="ticker.line">LID CLOSED · AGENTS KEEP WORKING</span><span data-i18n="ticker.line">LID CLOSED · AGENTS KEEP WORKING</span><span data-i18n="ticker.line">LID CLOSED · AGENTS KEEP WORKING</span><span data-i18n="ticker.line">LID CLOSED · AGENTS KEEP WORKING</span><span data-i18n="ticker.line">LID CLOSED · AGENTS KEEP WORKING</span><span data-i18n="ticker.line">LID CLOSED · AGENTS KEEP WORKING</span>
   </div>
 </div>
 
@@ -1382,7 +1387,7 @@ footer {
 
     <div class="faq-grid">
       <details class="faq-item reveal">
-        <summary data-i18n="faqTeaser.q1">Does it work with the lid closed and no external display?</summary>
+        <summary data-i18n="faqTeaser.q1">Does it work with the lid closed?</summary>
         <p data-i18n="faqTeaser.a1">Yes. That is the point. The app disables sleep through a small privileged helper, so the Mac keeps working with the lid shut. Expect the battery to drain faster; the 2% protection restores sleep before the battery dies.</p>
       </details>
       <details class="faq-item reveal reveal-delay-1">
@@ -1447,7 +1452,6 @@ footer {
       <div>
         <b>Mac Agent Flow</b>
         <span data-i18n="footer.tagline">Built by OneZion. Native, source-available, no account.</span>
-        <span class="previous" data-i18n="footer.previous">Previously Mac Closed Awake.</span>
       </div>
     </div>
     <div class="footer-links">
@@ -1491,10 +1495,18 @@ var I18N = {
     'hero.sha': 'SHA-256 on the release page',
     'hero.cn': '中国大陆下载（镜像）',
     'hero.fallback': 'All downloads on GitHub',
+    'hero.demo': 'Try the interactive demo ↓',
+
+    'nav.demo': 'Demo',
+    'demo.kicker': 'Interactive demo',
+    'demo.title': 'The app, not a screenshot.',
+    'demo.sub': 'Click any tab. Change a mode. Freeze an app. The windows behind it react.',
+    'demo.note': 'Simulation only — it does not read or control your Mac.',
+    'demo.open': 'Open full screen ↗',
 
     'mock.sleep': 'Sleep disabled',
     'mock.forever': 'Forever',
-    'mock.lid': 'Lid closed · no external display',
+    'mock.lid': 'Lid closed',
     'mock.energy': 'Energy',
     'mock.low': 'Low',
     'mock.heat': 'Heat',
@@ -1510,7 +1522,7 @@ var I18N = {
     'mock.auto': 'Auto',
     'mock.note': "Illustration — your Mac's numbers will differ",
 
-    'ticker.line': 'LID CLOSED · AGENTS KEEP WORKING · NO EXTERNAL DISPLAY',
+    'ticker.line': 'LID CLOSED · AGENTS KEEP WORKING',
 
     'features.kicker': 'What it does',
     'features.title': 'Built for the way agents actually run.',
@@ -1598,7 +1610,7 @@ var I18N = {
     'faqTeaser.kicker': 'Questions',
     'faqTeaser.title': 'The short answers.',
     'faqTeaser.sub': 'The full list covers installation, activation, refunds, privacy and mainland downloads.',
-    'faqTeaser.q1': 'Does it work with the lid closed and no external display?',
+    'faqTeaser.q1': 'Does it work with the lid closed?',
     'faqTeaser.a1': 'Yes. That is the point. The app disables sleep through a small privileged helper, so the Mac keeps working with the lid shut. Expect the battery to drain faster; the 2% protection restores sleep before the battery dies.',
     'faqTeaser.q2': 'What happens when the three-month trial ends?',
     'faqTeaser.a2': 'Nothing is charged and nothing is deleted. The app keeps working in Free: keep-awake, Full on any app, and Eco rules for five apps. Pro adds Auto and unlimited Eco rules.',
@@ -1622,7 +1634,6 @@ var I18N = {
     'cta.meta': 'Version 3.0.0 · macOS 14+ · ~30 MB · 3-month Pro trial',
 
     'footer.tagline': 'Built by OneZion. Native, source-available, no account.',
-    'footer.previous': 'Previously Mac Closed Awake.',
     'footer.faq': 'FAQ',
     'footer.terms': 'Terms',
     'footer.privacy': 'Privacy',
@@ -1655,10 +1666,18 @@ var I18N = {
     'hero.sha': 'SHA-256 见发布页',
     'hero.cn': '中国大陆下载（镜像）',
     'hero.fallback': '在 GitHub 查看全部下载',
+    'hero.demo': '试试交互演示 ↓',
+
+    'nav.demo': '演示',
+    'demo.kicker': '交互演示',
+    'demo.title': '不是截图，是 App 本身。',
+    'demo.sub': '点任意标签、切换模式、冻结应用——后面三个窗口会跟着动。',
+    'demo.note': '仅为模拟演示——不会读取或控制你的 Mac。',
+    'demo.open': '全屏打开 ↗',
 
     'mock.sleep': '睡眠已禁用',
     'mock.forever': '永久',
-    'mock.lid': '已合盖 · 无外接显示器',
+    'mock.lid': '已合盖',
     'mock.energy': '能耗',
     'mock.low': '低',
     'mock.heat': '温度',
@@ -1674,7 +1693,7 @@ var I18N = {
     'mock.auto': 'Auto',
     'mock.note': '示意图 — 你 Mac 上的数字会不一样',
 
-    'ticker.line': '合盖 · 智能体继续工作 · 无需外接显示器',
+    'ticker.line': '合盖 · 智能体继续工作',
 
     'features.kicker': '它能做什么',
     'features.title': '按智能体真实的工作方式设计。',
@@ -1786,7 +1805,6 @@ var I18N = {
     'cta.meta': '版本 3.0.0 · macOS 14+ · 约 30 MB · 3 个月 Pro 试用',
 
     'footer.tagline': '由 OneZion 开发。原生、源码可见、无需账号。',
-    'footer.previous': '原名 Mac Closed Awake。',
     'footer.faq': '常见问题',
     'footer.terms': '条款',
     'footer.privacy': '隐私',
