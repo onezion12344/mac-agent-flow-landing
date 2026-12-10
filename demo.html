@@ -89,6 +89,10 @@
     cursor:pointer;
   }
   .bgwin:hover{border-color:rgba(74,173,173,.5)}
+  .bgwin .bg-titlebar, .app .titlebar{cursor:grab;touch-action:none}
+  .bgwin.dragging .bg-titlebar, .app.dragging .titlebar{cursor:grabbing}
+  .bgwin.dragging, .app.dragging{transition:none!important}
+  body.window-dragging{user-select:none;-webkit-user-select:none}
   .win-claude{left:18px;top:54px;width:304px;height:232px;z-index:2}
   .win-xcode{right:20px;top:78px;width:322px;height:242px;z-index:3}
   .win-docker{right:54px;bottom:34px;width:286px;height:172px;z-index:2}
@@ -1207,7 +1211,10 @@
         log('Nuclear shutdown simulated'); toast('Nuclear shutdown simulated. Nothing on your Mac changed.'); render();
       }); break;
       case 'reset-demo': openConfirm('Reset the demo?', 'Restore the initial state and clear saved demo settings.', () => {
-        localStorage.removeItem(KEY); state = initial(); closeModal(); render(); toast('Demo reset.');
+        localStorage.removeItem(KEY); state = initial();
+        $('#app').removeAttribute('style');
+        $$('.bgwin').forEach(el => el.removeAttribute('style'));
+        closeModal(); render(); toast('Demo reset.');
       }); break;
       case 'close-app': $('#app').classList.add('is-closed'); $('#reopen').hidden = false; toast('Demo app closed. Reopen it with the button.'); break;
       case 'minimize-app': $('#app').classList.add('is-minimized'); $('#reopen').hidden = false; break;
@@ -1247,6 +1254,91 @@
   $$('.bgwin').forEach(el => el.addEventListener('keydown', e => {
     if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); el.click(); }
   }));
+
+  // ── Draggable windows ────────────────────────────────────────────────
+  // The real app is a set of windows; let the demo behave like one. Drag from
+  // the titlebar only, so tabs, buttons and the frost pill still click. Pointer
+  // capture keeps the drag alive outside the window, and a moved pointer
+  // suppresses the click-to-select handler.
+  const stage = $('#stage');
+  let suppressClick = false;
+  let topZ = 40;
+
+  function placeForDrag(el){
+    const sr = stage.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    el.style.left = (r.left - sr.left) + 'px';
+    el.style.top = (r.top - sr.top) + 'px';
+    el.style.right = 'auto';
+    el.style.bottom = 'auto';
+    if(el.id === 'app') el.style.transform = 'none';
+  }
+
+  function makeDraggable(el, handle){
+    if(!el || !handle) return;
+    let drag = null;
+    handle.addEventListener('pointerdown', e => {
+      if(e.button !== 0) return;
+      if(e.target.closest('button, a, input, select, textarea, .tl, .frost-pill')) return;
+      if(getComputedStyle(el).position !== 'absolute') return;
+      e.preventDefault();
+      el.classList.add('dragging');
+      document.body.classList.add('window-dragging');
+      placeForDrag(el);
+      const sr = stage.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      drag = {
+        pointerId: e.pointerId,
+        startX: e.clientX, startY: e.clientY,
+        left: r.left - sr.left, top: r.top - sr.top,
+        moved: false
+      };
+      el.style.zIndex = String(++topZ);
+      handle.setPointerCapture(e.pointerId);
+    });
+    handle.addEventListener('pointermove', e => {
+      if(!drag || e.pointerId !== drag.pointerId) return;
+      const dx = e.clientX - drag.startX;
+      const dy = e.clientY - drag.startY;
+      if(Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
+      const maxX = Math.max(0, stage.clientWidth - el.offsetWidth);
+      const maxY = Math.max(0, stage.clientHeight - el.offsetHeight);
+      el.style.left = Math.max(0, Math.min(maxX, drag.left + dx)) + 'px';
+      el.style.top = Math.max(0, Math.min(maxY, drag.top + dy)) + 'px';
+    });
+    const endDrag = e => {
+      if(!drag || e.pointerId !== drag.pointerId) return;
+      if(drag.moved){
+        suppressClick = true;
+        setTimeout(() => { suppressClick = false; }, 250);
+      }
+      drag = null;
+      el.classList.remove('dragging');
+      document.body.classList.remove('window-dragging');
+      if(handle.hasPointerCapture(e.pointerId)) handle.releasePointerCapture(e.pointerId);
+    };
+    handle.addEventListener('pointerup', endDrag);
+    handle.addEventListener('pointercancel', endDrag);
+  }
+
+  // Capture-phase guard: a drag that ends over a window must not also select it.
+  document.addEventListener('click', e => {
+    if(!suppressClick) return;
+    suppressClick = false;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
+
+  makeDraggable($('#app'), $('.titlebar', $('#app')));
+  $$('.bgwin').forEach(el => makeDraggable(el, $('.bg-titlebar', el)));
+
+  // A narrow layout puts the app back in normal flow and hides the background
+  // windows; drop the drag coordinates so the responsive layout wins again.
+  window.addEventListener('resize', () => {
+    if(window.innerWidth > 900) return;
+    $('#app').removeAttribute('style');
+    $$('.bgwin').forEach(el => el.removeAttribute('style'));
+  });
 
   render();
   setInterval(updateTick, 1000);

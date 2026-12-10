@@ -32,6 +32,18 @@
     document.documentElement.setAttribute('lang', saved === 'zh' ? 'zh-CN' : 'en');
   } catch (e) {}
 })();
+/* Apply the saved theme before paint, with the system preference as default. */
+(function() {
+  try {
+    var theme = localStorage.getItem('mca-theme');
+    if (theme !== 'light' && theme !== 'dark') {
+      theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    }
+    document.documentElement.setAttribute('data-theme', theme);
+  } catch (e) {
+    document.documentElement.setAttribute('data-theme', 'dark');
+  }
+})();
 </script>
 <style>
 /* ═══════════════════════════════════════════════
@@ -67,6 +79,32 @@
   --radius-xl: 24px;
   --shadow-card: 0 8px 32px rgba(0,0,0,0.3);
   --shadow-glow-gold: 0 0 40px rgba(240,192,74,0.08);
+}
+
+/* Warm paper light mode. The product demo stays dark on purpose: it is a
+   picture of the real app, and the contrast makes the frame read as a screen. */
+html[data-theme="light"] {
+  --bg: #f7f2e7;
+  --bg-deep: #efe6d4;
+  --surface: #fffdf8;
+  --card: #fffaf0;
+  --card-hover: #fff4e2;
+  --border: #e2d5bd;
+  --border-glow: #c9b78f;
+  --cream: #1b2733;
+  --cream-dim: #3e4a57;
+  --orange: #b45309;
+  --orange-bright: #c2410c;
+  --gold: #a66b0f;
+  --gold-dim: #7d500b;
+  --teal: #2c6f70;
+  --teal-bright: #246566;
+  --muted: #5f6a76;
+  --muted-dim: #867d6d;
+  --gradient-warm: linear-gradient(135deg, #d49a2e, #c2662e);
+  --gradient-cool: linear-gradient(135deg, #2c6f70, #3c8a8b);
+  --shadow-card: 0 10px 34px rgba(78, 56, 20, 0.10);
+  --shadow-glow-gold: 0 0 40px rgba(166, 107, 15, 0.08);
 }
 
 /* ═══════════════════════════════════════════════
@@ -211,6 +249,23 @@ nav.scrolled {
 .lang-toggle span { transition: color 0.2s, opacity 0.2s; opacity: 0.45; }
 .lang-toggle span.active { color: var(--gold); opacity: 1; }
 .lang-toggle .sep { opacity: 0.3; }
+
+.theme-toggle {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; padding: 0;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: border-color 0.25s, color 0.25s, transform 0.25s;
+  flex: none;
+}
+.theme-toggle:hover { border-color: var(--gold); color: var(--gold); transform: rotate(8deg); }
+.theme-toggle svg { width: 14px; height: 14px; display: block; }
+.theme-toggle .moon { display: none; }
+html[data-theme="light"] .theme-toggle .sun { display: none; }
+html[data-theme="light"] .theme-toggle .moon { display: block; }
 
 /* ═══════════════════════════════════════════════
    LAYOUT
@@ -363,6 +418,26 @@ h3 { letter-spacing: -0.2px; }
   padding: 84px 0 46px;
 }
 .hero-copy { max-width: 820px; }
+
+/* The interactive demo is part of the hero, not a separate section: it is the
+   first thing after the headline and the copy that explains it. */
+.hero-demo {
+  margin-top: 42px;
+  scroll-margin-top: 86px;
+}
+.hero-demo-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; margin-bottom: 10px;
+}
+.hero-demo-head .kicker { margin-bottom: 0; }
+.hero-demo .demo-frame { border-radius: 22px; }
+.hero-demo .demo-frame iframe { height: 700px; }
+.hero-demo .demo-note { margin-top: 10px; }
+@media (max-width: 640px) {
+  .hero-demo { margin-top: 30px; }
+  .hero-demo-head { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .hero-demo .demo-frame iframe { height: 760px; }
+}
 
 .hero-sub {
   font-size: 17px; color: var(--muted);
@@ -1046,6 +1121,7 @@ footer {
   .nav-brand span { display: none; }
   .nav-links a { font-size: 10px; letter-spacing: 1px; }
   .lang-toggle { padding: 3px 9px; font-size: 10px; }
+  .theme-toggle { width: 26px; height: 26px; }
   .nav-cta { padding: 7px 11px; font-size: 9px; }
 }
 @media (max-width: 600px) {
@@ -1065,6 +1141,103 @@ footer {
   .cny-note { align-items: flex-start; }
   .footer-links { gap: 8px 14px; }
 }
+
+/* ═══════════════════════════════════════════════
+   LIGHT THEME
+   The demo iframe is deliberately still dark: it is a screen, not page chrome.
+   Everything around it flips to warm paper so the page works in daylight.
+   ═══════════════════════════════════════════════ */
+html[data-theme="light"] body { background: var(--bg); color: var(--cream); }
+html[data-theme="light"] nav {
+  background: rgba(247, 242, 231, 0.82);
+  border-bottom-color: rgba(190, 175, 150, 0.55);
+}
+html[data-theme="light"] nav.scrolled {
+  background: rgba(247, 242, 231, 0.96);
+  border-bottom-color: rgba(190, 175, 150, 0.8);
+}
+html[data-theme="light"] .ambient-glow { opacity: 0.34; }
+html[data-theme="light"] .ambient-glow--gold {
+  background: radial-gradient(circle, rgba(180, 130, 30, 0.11), transparent 70%);
+}
+html[data-theme="light"] .ambient-glow--teal {
+  background: radial-gradient(circle, rgba(44, 111, 112, 0.10), transparent 70%);
+}
+html[data-theme="light"] .hero-sub,
+html[data-theme="light"] .section-sub,
+html[data-theme="light"] .feature-card p,
+html[data-theme="light"] .wl-point p,
+html[data-theme="light"] .backpack p,
+html[data-theme="light"] .feedback-band p,
+html[data-theme="light"] .price-list li,
+html[data-theme="light"] .faq-answer,
+html[data-theme="light"] .final-cta p { color: var(--muted); }
+
+/* Accent surfaces keep dark ink in light mode; --bg is paper here. */
+html[data-theme="light"] .skip,
+html[data-theme="light"] .nav-cta,
+html[data-theme="light"] .btn-primary,
+html[data-theme="light"] .ticker,
+html[data-theme="light"] .pill-full,
+html[data-theme="light"] .pill-eco,
+html[data-theme="light"] .wl-point-tag,
+html[data-theme="light"] .exp-tag,
+html[data-theme="light"] .trial-pill,
+html[data-theme="light"] .price-badge { color: #1b2733 !important; }
+
+html[data-theme="light"] .demo-frame {
+  border-color: var(--border);
+  background: #0b1624;
+  box-shadow: 0 30px 80px rgba(80, 60, 20, 0.18), 0 0 60px rgba(44, 111, 112, 0.06);
+}
+html[data-theme="light"] .app-window {
+  background: linear-gradient(180deg, #fffdf8, #f5ecdc);
+  box-shadow: 0 30px 80px rgba(80, 60, 20, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+html[data-theme="light"] .app-titlebar { border-bottom-color: var(--border); }
+html[data-theme="light"] .app-power {
+  background:
+    radial-gradient(240px 120px at 10% 0%, rgba(166, 107, 15, 0.12), transparent 70%),
+    rgba(255, 250, 240, 0.92);
+}
+html[data-theme="light"] .app-stat { background: rgba(255, 250, 240, 0.92); }
+html[data-theme="light"] .app-rows { border-top-color: var(--border); }
+html[data-theme="light"] .app-row { border-bottom-color: var(--border); }
+html[data-theme="light"] .wl-point { background: rgba(255, 250, 240, 0.92); }
+html[data-theme="light"] .wl-table {
+  background: linear-gradient(180deg, #fffdf8, #f5ecdc);
+  box-shadow: 0 24px 60px rgba(80, 60, 20, 0.14);
+}
+html[data-theme="light"] .wl-row { border-bottom-color: var(--border); }
+html[data-theme="light"] .price-card--featured {
+  background:
+    linear-gradient(180deg, rgba(166, 107, 15, 0.10), rgba(166, 107, 15, 0) 44%),
+    var(--card);
+  box-shadow: 0 20px 60px rgba(166, 107, 15, 0.10);
+}
+html[data-theme="light"] .final-cta img {
+  box-shadow: 0 18px 50px rgba(80, 60, 20, 0.22), 0 0 50px rgba(166, 107, 15, 0.10);
+}
+html[data-theme="light"] .nav-brand img { box-shadow: 0 2px 12px rgba(180, 83, 9, 0.18); }
+html[data-theme="light"] .hero-cn a { border-bottom-color: rgba(44, 111, 112, 0.35); }
+html[data-theme="light"] .btn-gold-ghost { border-color: rgba(166, 107, 15, 0.38); }
+html[data-theme="light"] .btn-gold-ghost:hover { background: rgba(166, 107, 15, 0.08); }
+html[data-theme="light"] .backpack {
+  background:
+    radial-gradient(500px 240px at 90% 0%, rgba(44, 111, 112, 0.10), transparent 65%),
+    var(--card);
+}
+html[data-theme="light"] .trial-banner {
+  background:
+    linear-gradient(90deg, rgba(166, 107, 15, 0.09), rgba(44, 111, 112, 0.05)),
+    var(--card);
+}
+html[data-theme="light"] .feedback-band {
+  background:
+    radial-gradient(520px 260px at 0% 0%, rgba(166, 107, 15, 0.07), transparent 62%),
+    var(--card);
+}
+html[data-theme="light"] ::selection { background: rgba(166, 107, 15, 0.22); color: var(--cream); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -1100,6 +1273,10 @@ footer {
     <a href="#workload" class="hide-sm" data-i18n="nav.workload">Workload</a>
     <a href="#pricing" data-i18n="nav.pricing">Pricing</a>
     <a href="#faq" class="hide-sm" data-i18n="nav.faq">FAQ</a>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light theme" title="Light / dark">
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5z"/></svg>
+    </button>
     <button class="lang-toggle" id="langToggle" aria-label="Switch language / 切换语言">
       <span class="active" data-lang="en">EN</span>
       <span class="sep">/</span>
@@ -1140,25 +1317,18 @@ footer {
     </p>
   </div>
 
-</header>
-
-<!-- ═══ INTERACTIVE DEMO ═══ -->
-<section id="demo" class="demo-section">
-  <div class="container">
-    <div class="demo-head reveal">
-      <div>
-        <div class="kicker kicker-teal" data-i18n="demo.kicker">Interactive demo</div>
-        <h2 data-i18n="demo.title">The app, not a screenshot.</h2>
-        <p class="section-sub" data-i18n="demo.sub">Click any tab. Change a mode. Freeze an app. The windows behind it react.</p>
-      </div>
+  <div class="hero-demo" id="demo">
+    <div class="hero-demo-head reveal reveal-delay-2">
+      <div class="kicker kicker-teal" data-i18n="demo.kicker">Live interactive demo</div>
       <a class="btn btn-ghost demo-open" href="demo.html" target="_blank" rel="noopener" data-i18n="demo.open">Open full screen ↗</a>
     </div>
-    <div class="demo-frame reveal reveal-delay-1">
-      <iframe src="demo.html?embed=1" title="Mac Agent Flow interactive demo" loading="lazy"></iframe>
+    <div class="demo-frame reveal reveal-delay-3">
+      <iframe src="demo.html?embed=1" title="Mac Agent Flow interactive demo" loading="eager"></iframe>
     </div>
     <p class="demo-note reveal" data-i18n="demo.note">Simulation only — it does not read or control your Mac.</p>
   </div>
-</section>
+
+</header>
 
 <!-- ═══ TICKER ═══ -->
 <div class="ticker" aria-hidden="true">
@@ -1499,7 +1669,7 @@ var I18N = {
     'hero.demo': 'Try the interactive demo ↓',
 
     'nav.demo': 'Demo',
-    'demo.kicker': 'Interactive demo',
+    'demo.kicker': 'Live interactive demo',
     'demo.title': 'The app, not a screenshot.',
     'demo.sub': 'Click any tab. Change a mode. Freeze an app. The windows behind it react.',
     'demo.note': 'Simulation only — it does not read or control your Mac.',
@@ -1670,7 +1840,7 @@ var I18N = {
     'hero.demo': '试试交互演示 ↓',
 
     'nav.demo': '演示',
-    'demo.kicker': '交互演示',
+    'demo.kicker': '实时互动演示',
     'demo.title': '不是截图，是 App 本身。',
     'demo.sub': '点任意标签、切换模式、冻结应用——后面三个窗口会跟着动。',
     'demo.note': '仅为模拟演示——不会读取或控制你的 Mac。',
@@ -1852,6 +2022,29 @@ var I18N = {
     if (!span) return;
     e.preventDefault();
     applyLang(span.getAttribute('data-lang'));
+  });
+})();
+
+/* ── Light / dark theme ── */
+(function() {
+  var root = document.documentElement;
+  function syncButton() {
+    var btn = document.getElementById('themeToggle');
+    if (!btn) return;
+    var light = root.getAttribute('data-theme') === 'light';
+    btn.setAttribute('aria-label', light ? 'Switch to dark theme' : 'Switch to light theme');
+    btn.setAttribute('title', light ? 'Switch to dark theme' : 'Switch to light theme');
+  }
+  document.addEventListener('DOMContentLoaded', syncButton);
+  if (document.readyState !== 'loading') syncButton();
+  document.addEventListener('click', function(e) {
+    var btn = e.target.closest && e.target.closest('#themeToggle');
+    if (!btn) return;
+    e.preventDefault();
+    var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('mca-theme', next); } catch (err) {}
+    syncButton();
   });
 })();
 
