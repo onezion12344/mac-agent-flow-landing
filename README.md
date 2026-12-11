@@ -11,7 +11,7 @@ and shows what every app and agent is doing to its memory, heat and cores.
 
 `macOS 14+` · `Swift 6` · `SwiftUI + AppKit` · `Liquid Glass` · `Beta`
 
-Current beta: **build 309**.
+Current beta: **build 311**.
 
 [🌐 Website](https://onezion12344.github.io/mac-agent-flow-landing/) ·
 [⬇️ Download](https://github.com/onezion12344/mac-agent-flow-landing/releases/download/v3.0.0-beta/MacAgentFlow-3.0.0.dmg) ·
