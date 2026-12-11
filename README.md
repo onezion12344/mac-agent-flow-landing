@@ -11,7 +11,7 @@ and shows what every app and agent is doing to its memory, heat and cores.
 
 `macOS 14+` · `Swift 6` · `SwiftUI + AppKit` · `Liquid Glass` · `Beta`
 
-Current beta: **build 311**.
+Current beta: **build 312**.
 
 [🌐 Website](https://onezion12344.github.io/mac-agent-flow-landing/) ·
 [⬇️ Download](https://github.com/onezion12344/mac-agent-flow-landing/releases/download/v3.0.0-beta/MacAgentFlow-3.0.0.dmg) ·
@@ -33,7 +33,7 @@ Current beta: **build 311**.
 | 🎯 **Focus modes** | **Hide**, **Block** (with a challenge) and **Vault** — no Accessibility or Screen Recording permission needed. |
 | 🧹 **Disk & sleep blockers** | Read-only cache scan; only rebuildable caches can be deleted. See which process holds a sleep assertion and stop the stoppable ones. |
 | 🔌 **MCP control surface** | Agents can declare workload, inspect leases, freeze/thaw app trees, and ask for file paths from the clipboard or Finder. |
-| 🎨 **Appearance & language** | Light, dark or system appearance for the whole app; English, Simplified and Traditional Chinese switch instantly; quick appearance/language controls in the sidebar; pin on every page. |
+| 🎨 **Appearance & language** | Light, dark or system appearance for the whole app; Auto/Dark/Light app icon; English, Simplified and Traditional Chinese switch instantly; quick appearance/language controls in the sidebar; pin on every page. |
 | 🪟 **Liquid Glass UI** | A SwiftUI glass titlebar strip with the standard macOS traffic lights on macOS 26+, and a material fallback for macOS 14–15. |
 
 ## 🚀 Install
